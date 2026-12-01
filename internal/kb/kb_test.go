@@ -82,6 +82,29 @@ func TestClassify(t *testing.T) {
 	}
 }
 
+func TestGlobalEndpointFact(t *testing.T) {
+	k := load(t)
+	tests := map[string]string{
+		"sts.amazonaws.com":                     "sts-global-endpoint",
+		"https://sts.amazonaws.com":             "sts-global-endpoint",
+		"https://STS.amazonaws.com:443/path":    "sts-global-endpoint",
+		"sts.amazonaws.com:443":                 "sts-global-endpoint",
+		"sts.amazonaws.com.":                    "sts-global-endpoint",
+		"https://signin.aws.amazon.com/saml":    "signin-global-endpoint",
+		"":                                      "",
+		"https://sts.us-west-2.amazonaws.com":   "",
+		"sts.amazonaws.com.example.com":         "",
+		"https://example.com/sts.amazonaws.com": "",
+		"https://[bad":                          "",
+	}
+	for endpoint, want := range tests {
+		f, ok := k.GlobalEndpointFact(endpoint)
+		if ok != (want != "") || (ok && f.ID != want) {
+			t.Errorf("GlobalEndpointFact(%q) = %v, %v, want %q", endpoint, f, ok, want)
+		}
+	}
+}
+
 func TestActions(t *testing.T) {
 	k := load(t)
 	tests := []struct {

@@ -20,7 +20,7 @@ Each section is one commit, explained to the owner before the next begins (ADR-0
 | 14 | Rego custom rules | 5 | Example policies are tested |
 | 15 | Demo stack, broken and fixed | 6 | Exactly the expected findings; Terraform checks clean |
 | 16 | CloudTrail comparison | 7 | Analyzer gaps are reported from fixtures |
-| 17 | Drill safety, blackout policy, apply, observe, cleanup | 7 | LocalStack starts without a token (moved from section 2); refusal, policy and interruption tests pass |
+| 17 | Drill safety, blackout policy, apply, observe, cleanup | 7 | Refusal, policy and interruption tests pass |
 | 18 | Local drills and OpenTelemetry | 7 | LocalStack drill fails on broken, passes on fixed |
 | 19 | Policy generator and GitHub Action | 8 | The Action runs in a local workflow test |
 | 20 | Documentation website | 9 | Site builds; link and accessibility checks pass |

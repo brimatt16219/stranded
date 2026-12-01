@@ -14,7 +14,7 @@ Without enforcement, a deny policy blocks nothing in LocalStack, and the broken 
 
 ## Decision
 
-1. Pin `localstack/localstack:4.14.0` by digest `sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a`. Docker Hub dates it 2026-02-26, before the archive date. The announcement says earlier tags still run without authentication, and section 17 must confirm that for this tag. Bind it to loopback only, because pinned versions get no further fixes.
+1. Pin `localstack/localstack:4.14.0` by digest `sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a`. Docker Hub dates it 2026-02-26, before the archive date. The announcement says earlier tags still run without authentication, and CI confirmed on 2026-11-30 that this tag starts without one. Bind it to loopback only, because pinned versions get no further fixes.
 2. In local mode, `ssc` runs a policy gateway: a small HTTP proxy between the recovery path and LocalStack. It identifies the AWS action and caller of each request, evaluates the same generated blackout policy a real drill would attach, returns `AccessDenied` for denied actions, records them and forwards the rest. It exists only in local mode and is never used against AWS.
 3. The policy is still attached to the role in LocalStack, so the apply, observe and cleanup steps are exercised as in a real drill.
 

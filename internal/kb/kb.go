@@ -7,8 +7,11 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net"
+	"net/url"
 	"path"
 	"slices"
+	"strings"
 	"sync"
 
 	"go.yaml.in/yaml/v3"
@@ -223,6 +226,29 @@ func (k *KB) Actions(service, operation string) (actions []string, ok bool) {
 		return slices.Clone(listed), true
 	}
 	return []string{auth.Prefix + ":" + operation}, true
+}
+
+// GlobalEndpointFact returns the fact about a global endpoint. The endpoint is
+// a host name or a URL.
+func (k *KB) GlobalEndpointFact(endpoint string) (*Fact, bool) {
+	host := endpoint
+	if strings.Contains(endpoint, "://") {
+		u, err := url.Parse(endpoint)
+		if err != nil {
+			return nil, false
+		}
+		host = u.Host
+	}
+	if name, _, err := net.SplitHostPort(host); err == nil {
+		host = name
+	}
+	host = strings.ToLower(strings.TrimSuffix(host, "."))
+	for _, f := range k.Facts {
+		if f.Kind == GlobalEndpoint && f.Host == host {
+			return f, true
+		}
+	}
+	return nil, false
 }
 
 // SourcesOf returns the documents a fact cites.

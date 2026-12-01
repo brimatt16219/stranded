@@ -90,7 +90,7 @@ Anything not declared is treated as normal operation, where control-plane calls 
 
 ### Dependency graph
 
-Nodes are recovery paths, compute units (functions, workflows, scripts), roles and AWS API operations; edges say "calls" or "assumes". Each API operation node carries its plane (data or control), the region or regions its plane lives in, and whether it is reached through a global endpoint. The graph is exported as JSON and Mermaid for the docs and reports.
+Nodes are recovery paths, compute units (functions, workflows, scripts), roles and AWS API operations; edges say "calls" or "assumes", and also "runs" (from a path to compute) and "uses" (from a path or compute to a resource). Resources and calls that could not be resolved are nodes too (ADR-0008). Each API operation node carries its plane (data or control), the region or regions its plane lives in, and whether it is reached through a global endpoint. The graph is exported as JSON and Mermaid for the docs and reports.
 
 ### Knowledge base
 

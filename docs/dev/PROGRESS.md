@@ -7,12 +7,13 @@ Read this first when resuming. Sections are defined in [PLAN.md](PLAN.md).
 | Section | State |
 | --- | --- |
 | 1. Foundation | Done |
-| 2. Go module and CLI skeleton | Done. The LocalStack check moved to section 17, because Docker is not installed |
+| 2. Go module and CLI skeleton | Done |
 | 3. Smithy operation map | Done |
 | 4. Knowledge base | Done |
 | 5. Configuration | Done |
-| 6. Dependency graph | Next |
-| 7 to 21 | Not started |
+| 6. Dependency graph | Done |
+| 7. Terraform analyzers | Next |
+| 8 to 21 | Not started |
 
 ## Build machine
 
@@ -35,7 +36,7 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - Root command, exit codes, redacting logger, repository checks, CI workflow and LocalStack compose file. Conventions are in ADR-0004.
 - The race detector runs in CI only, because this machine has no C compiler.
-- The CI workflow has not run, because nothing is pushed.
+- The owner pushes to GitHub. On 2026-11-30 every CI job passed on `0c2eea2`, including the LocalStack start without a token (ADR-0003), the race detector, the fuzzer and the symbolic link test.
 
 ### 3. Smithy operation map
 
@@ -57,3 +58,8 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 - Reader and validator in `internal/config`, `ssc init`, shared packages `internal/awsid` and `internal/severity`. Decisions are in ADR-0007.
 - Timing hostile input showed that the YAML library takes quadratic time in the number of keys of a mapping. The file limit is 64 KiB, and template detection walks the syntax tree instead. Section 8 must keep this in mind when it reads CloudFormation.
 - Drill settings are added in section 17.
+
+### 6. Dependency graph
+
+- Graph, builder and exports in `internal/graph`, and `ssc graph`. Decisions are in ADR-0008.
+- Only the configuration feeds the graph so far. Analyzers in sections 7 to 11 add calls and resources through `graph.Builder`.

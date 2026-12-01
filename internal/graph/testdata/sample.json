@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "knowledgeBaseVersion": "2026.11.30",
+  "nodes": [
+    {
+      "id": "lambda:failover",
+      "kind": "compute",
+      "name": "failover",
+      "type": "lambda"
+    },
+    {
+      "id": "operation:DynamoDB/UpdateTable",
+      "kind": "operation",
+      "name": "DynamoDB UpdateTable",
+      "operation": {
+        "service": "DynamoDB",
+        "name": "UpdateTable",
+        "plane": "unclassified",
+        "planeRegions": [],
+        "globalEndpoint": false,
+        "facts": [],
+        "conditional": []
+      }
+    },
+    {
+      "id": "operation:Route 53/ChangeResourceRecordSets",
+      "kind": "operation",
+      "name": "Route 53 ChangeResourceRecordSets",
+      "operation": {
+        "service": "Route 53",
+        "name": "ChangeResourceRecordSets",
+        "plane": "control",
+        "planeRegions": [
+          "us-east-1"
+        ],
+        "globalEndpoint": false,
+        "facts": [
+          "route53-control-plane"
+        ],
+        "conditional": [
+          "route53-accelerated-recovery"
+        ]
+      }
+    },
+    {
+      "id": "operation:Route53 Recovery Cluster/UpdateRoutingControlState",
+      "kind": "operation",
+      "name": "Route53 Recovery Cluster UpdateRoutingControlState",
+      "operation": {
+        "service": "Route53 Recovery Cluster",
+        "name": "UpdateRoutingControlState",
+        "plane": "data",
+        "planeRegions": [],
+        "globalEndpoint": false,
+        "facts": [
+          "arc-routing-data-plane"
+        ],
+        "conditional": []
+      }
+    },
+    {
+      "id": "operation:STS/AssumeRole",
+      "kind": "operation",
+      "name": "STS AssumeRole",
+      "operation": {
+        "service": "STS",
+        "name": "AssumeRole",
+        "plane": "data",
+        "planeRegions": [],
+        "globalEndpoint": true,
+        "facts": [
+          "sts-data-plane",
+          "sts-global-endpoint"
+        ],
+        "conditional": []
+      }
+    },
+    {
+      "id": "operation:STS/GetCallerIdentity",
+      "kind": "operation",
+      "name": "STS GetCallerIdentity",
+      "operation": {
+        "service": "STS",
+        "name": "GetCallerIdentity",
+        "plane": "data",
+        "planeRegions": [],
+        "globalEndpoint": false,
+        "facts": [
+          "sts-data-plane",
+          "sts-global-endpoint"
+        ],
+        "conditional": []
+      }
+    },
+    {
+      "id": "path:regional-failover",
+      "kind": "path",
+      "name": "regional-failover",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ]
+    },
+    {
+      "id": "path:zonal",
+      "kind": "path",
+      "name": "zonal",
+      "regions": [
+        "us-east-1"
+      ]
+    },
+    {
+      "id": "resource:aws_kms_key.main",
+      "kind": "resource",
+      "name": "aws_kms_key.main",
+      "type": "aws_kms_key",
+      "site": {
+        "file": "main.tf",
+        "line": 5,
+        "address": "aws_kms_key.main"
+      },
+      "regions": [
+        "us-east-1"
+      ],
+      "properties": {
+        "multi_region": "false"
+      }
+    },
+    {
+      "id": "role:arn:aws:iam::123456789012:role/failover",
+      "kind": "role",
+      "name": "arn:aws:iam::123456789012:role/failover"
+    },
+    {
+      "id": "script:ops/promote.sh",
+      "kind": "compute",
+      "name": "ops/promote.sh",
+      "type": "script"
+    },
+    {
+      "id": "stepfunction:drain",
+      "kind": "compute",
+      "name": "drain",
+      "type": "stepfunction"
+    },
+    {
+      "id": "unresolved:lambda:failover@app/failover.py:20",
+      "kind": "unresolved",
+      "name": "unresolved call at app/failover.py:20",
+      "site": {
+        "file": "app/failover.py",
+        "line": 20
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "lambda:failover",
+      "to": "operation:Route 53/ChangeResourceRecordSets",
+      "kind": "calls",
+      "call": {
+        "site": {
+          "file": "app/failover.py",
+          "line": 9
+        },
+        "confidence": "certain",
+        "conditions": {
+          "route53-accelerated-recovery": false
+        }
+      }
+    },
+    {
+      "from": "lambda:failover",
+      "to": "operation:Route 53/ChangeResourceRecordSets",
+      "kind": "calls",
+      "call": {
+        "site": {
+          "file": "app/failover.py",
+          "line": 10
+        },
+        "confidence": "likely"
+      }
+    },
+    {
+      "from": "lambda:failover",
+      "to": "operation:STS/AssumeRole",
+      "kind": "calls",
+      "call": {
+        "site": {
+          "file": "app/failover.py",
+          "line": 3
+        },
+        "confidence": "certain",
+        "endpoint": "https://sts.amazonaws.com",
+        "globalEndpoint": "sts-global-endpoint"
+      }
+    },
+    {
+      "from": "lambda:failover",
+      "to": "operation:STS/GetCallerIdentity",
+      "kind": "calls",
+      "call": {
+        "site": {
+          "file": "app/failover.py",
+          "line": 4
+        },
+        "confidence": "certain",
+        "region": "us-east-1",
+        "hardCodedRegion": true,
+        "endpoint": "https://sts.us-east-1.amazonaws.com"
+      }
+    },
+    {
+      "from": "lambda:failover",
+      "to": "stepfunction:drain",
+      "kind": "calls"
+    },
+    {
+      "from": "lambda:failover",
+      "to": "unresolved:lambda:failover@app/failover.py:20",
+      "kind": "calls",
+      "call": {
+        "site": {
+          "file": "app/failover.py",
+          "line": 20
+        },
+        "confidence": "unknown",
+        "detail": "the method name is computed"
+      }
+    },
+    {
+      "from": "lambda:failover",
+      "to": "resource:aws_kms_key.main",
+      "kind": "uses"
+    },
+    {
+      "from": "path:regional-failover",
+      "to": "role:arn:aws:iam::123456789012:role/failover",
+      "kind": "assumes"
+    },
+    {
+      "from": "path:regional-failover",
+      "to": "lambda:failover",
+      "kind": "runs"
+    },
+    {
+      "from": "path:regional-failover",
+      "to": "script:ops/promote.sh",
+      "kind": "runs"
+    },
+    {
+      "from": "path:zonal",
+      "to": "lambda:failover",
+      "kind": "runs"
+    },
+    {
+      "from": "script:ops/promote.sh",
+      "to": "operation:DynamoDB/UpdateTable",
+      "kind": "calls",
+      "call": {
+        "site": {
+          "file": "ops/promote.sh",
+          "line": 2
+        },
+        "confidence": "certain",
+        "properties": {
+          "table": "payments"
+        }
+      }
+    },
+    {
+      "from": "stepfunction:drain",
+      "to": "lambda:failover",
+      "kind": "calls"
+    },
+    {
+      "from": "stepfunction:drain",
+      "to": "operation:Route53 Recovery Cluster/UpdateRoutingControlState",
+      "kind": "calls",
+      "call": {
+        "site": {
+          "address": "aws_sfn_state_machine.drain"
+        },
+        "confidence": "certain"
+      }
+    }
+  ]
+}
