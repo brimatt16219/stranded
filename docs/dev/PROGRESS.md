@@ -7,8 +7,10 @@ Read this first when resuming. Sections are defined in [PLAN.md](PLAN.md).
 | Section | State |
 | --- | --- |
 | 1. Foundation | Done |
-| 2. Go module and CLI skeleton | Written and tested. Waiting for the LocalStack check, which needs Docker |
-| 3 to 21 | Not started |
+| 2. Go module and CLI skeleton | Done. The LocalStack check moved to section 17, because Docker is not installed |
+| 3. Smithy operation map | Done |
+| 4. Knowledge base | Next |
+| 5 to 21 | Not started |
 
 ## Build machine
 
@@ -32,3 +34,11 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 - Root command, exit codes, redacting logger, repository checks, CI workflow and LocalStack compose file. Conventions are in ADR-0004.
 - The race detector runs in CI only, because this machine has no C compiler.
 - The CI workflow has not run, because nothing is pushed.
+
+### 3. Smithy operation map
+
+- Generator in `tools/smithygen`, data and lookup in `internal/opmap`. Decisions and limits are in ADR-0005.
+- 452 services and 20,429 operations. Five unbound HealthLake operations are listed in the file and left out.
+- The model checkout is in `~/ssc-tools/api-models`, outside the repository.
+- For section 4: IAM prefixes must come from cited AWS documentation, not from the models.
+- For section 16: 95 services have no CloudTrail event source in their model.

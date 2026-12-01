@@ -56,6 +56,24 @@ jobs:
       - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags integration ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
+  opmap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Fetch the pinned models
+        run: |
+          commit=$(jq --exit-status --raw-output .models.commit tools/smithygen/pins.json)
+          git init --quiet "$RUNNER_TEMP/models"
+          git -C "$RUNNER_TEMP/models" fetch --quiet --depth 1 https://github.com/aws/api-models-aws "$commit"
+          git -C "$RUNNER_TEMP/models" checkout --quiet FETCH_HEAD
+      - run: go run ./tools/smithygen -models "$RUNNER_TEMP/models" -check
+
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20

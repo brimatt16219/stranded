@@ -5,7 +5,7 @@ Each section is one commit, explained to the owner before the next begins (ADR-0
 | # | Section | Phase | Done when |
 | --- | --- | --- | --- |
 | 1 | Foundation: spec, plan, decisions, license | 0 | Documents are consistent; style and credential searches are clean |
-| 2 | Go module, CLI skeleton, linters, CI, LocalStack compose file | 0 | `ssc` builds; LocalStack starts without a token |
+| 2 | Go module, CLI skeleton, linters, CI, LocalStack compose file | 0 | `ssc` builds |
 | 3 | Smithy operation map generator | 1 | The map regenerates identically from the pinned models |
 | 4 | Knowledge base, loader, validator, `ssc kb` | 1 | `ssc kb check` passes |
 | 5 | Configuration: `ssc.yaml`, recovery paths, suppressions, `ssc init` | 2 | Config tests and fuzz seeds pass |
@@ -20,7 +20,7 @@ Each section is one commit, explained to the owner before the next begins (ADR-0
 | 14 | Rego custom rules | 5 | Example policies are tested |
 | 15 | Demo stack, broken and fixed | 6 | Exactly the expected findings; Terraform checks clean |
 | 16 | CloudTrail comparison | 7 | Analyzer gaps are reported from fixtures |
-| 17 | Drill safety, blackout policy, apply, observe, cleanup | 7 | Refusal, policy and interruption tests pass |
+| 17 | Drill safety, blackout policy, apply, observe, cleanup | 7 | LocalStack starts without a token (moved from section 2); refusal, policy and interruption tests pass |
 | 18 | Local drills and OpenTelemetry | 7 | LocalStack drill fails on broken, passes on fixed |
 | 19 | Policy generator and GitHub Action | 8 | The Action runs in a local workflow test |
 | 20 | Documentation website | 9 | Site builds; link and accessibility checks pass |

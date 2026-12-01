@@ -33,6 +33,7 @@ The build prompt asks for current versions to be checked and pinned. The version
 | tflint | 0.66.0 | GitHub releases |
 | LocalStack | 4.14.0 | Docker Hub, see ADR-0003 |
 | Smithy models (`aws/api-models-aws`) | commit `5f67801665323ce243c208079783ed895324e99a` | git ls-remote |
+| boto3 client aliases (`boto/botocore` 1.44.15) | commit `5fcd9d76a0711fdd02f93b0a402971921fdc2d9d` | git ls-remote, see ADR-0005 |
 
 CloudFormation is parsed with `go.yaml.in/yaml/v3` directly, which the spec allows. The latest `goformation` v7 release on the module proxy dates from April 2024.
 

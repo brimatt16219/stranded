@@ -5,3 +5,13 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Stranded is not affiliated with or endorsed by Amazon Web Services. AWS and
 the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.
+
+internal/opmap/operations.json contains names and facts taken from
+https://github.com/aws/api-models-aws
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+Licensed under the Apache License, Version 2.0.
+
+tools/smithygen/pins.json contains client name aliases taken from
+https://github.com/boto/botocore
+Copyright 2012-2022 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+Licensed under the Apache License, Version 2.0.

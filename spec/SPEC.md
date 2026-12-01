@@ -178,7 +178,7 @@ Reports are JSON and Markdown, timestamped and include the knowledge-base versio
 | Core and CLI | Go (current stable), `cobra` for the CLI, `log/slog` for logging |
 | Infrastructure parsing | Terraform plan JSON (`terraform-json` library), `hashicorp/hcl/v2` for HCL fallback, `goformation` or a YAML/JSON parser for CloudFormation |
 | Code parsing | tree-sitter through Go bindings, with grammars for Go, Python, TypeScript and Java |
-| SDK operation map | Generated from AWS SDK Smithy service models at build time |
+| SDK operation map | Generated from pinned AWS Smithy service models, committed, and checked in CI (ADR-0005) |
 | Custom rules | Optional Rego policies evaluated with the embedded Open Policy Agent Go library, so teams can add their own rules over the dependency graph |
 | AWS access (drills, CloudTrail) | AWS SDK for Go v2 |
 | Local cloud | LocalStack 4.14.0 in Docker for drill and integration tests (ADR-0003) |
@@ -197,6 +197,7 @@ stranded/
   internal/
     config/                # ssc.yaml, recovery paths
     kb/                    # knowledge base loader and validator
+    opmap/                 # generated SDK operation map
     graph/                 # dependency graph, exports
     analyze/terraform/  analyze/cfn/  analyze/code/  analyze/ci/  analyze/scripts/  analyze/cloudtrail/
     rules/                 # SSC001 to SSC012, Rego engine
