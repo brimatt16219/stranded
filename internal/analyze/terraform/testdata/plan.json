@@ -1,0 +1,62 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.2",
+  "variables": {"primary": {"value": "us-east-1"}},
+  "planned_values": {"root_module": {
+    "resources": [
+      {"address": "aws_kms_key.main", "mode": "managed", "type": "aws_kms_key", "name": "main", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"multi_region": true}},
+      {"address": "aws_kms_replica_key.west", "mode": "managed", "type": "aws_kms_replica_key", "name": "west", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {}},
+      {"address": "aws_dynamodb_table.payments", "mode": "managed", "type": "aws_dynamodb_table", "name": "payments", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"name": "payments", "replica": []}},
+      {"address": "aws_secretsmanager_secret.api[0]", "mode": "managed", "type": "aws_secretsmanager_secret", "name": "api", "index": 0, "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"name": "api", "replica": [{"region": "us-west-2"}]}},
+      {"address": "aws_lambda_function.failover", "mode": "managed", "type": "aws_lambda_function", "name": "failover", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"function_name": "failover-orchestrator", "handler": "app.handler", "runtime": "python3.13", "tags": {"ssc:recovery": "true"}, "environment": [{"variables": {"PASSWORD": "not-a-real-password"}}]}},
+      {"address": "aws_iam_role.failover", "mode": "managed", "type": "aws_iam_role", "name": "failover", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"name": "failover", "arn": "arn:aws:iam::123456789012:role/failover", "inline_policy": []}},
+      {"address": "aws_iam_role_policy.inline", "mode": "managed", "type": "aws_iam_role_policy", "name": "inline", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {}},
+      {"address": "aws_iam_role_policy_attachment.logs", "mode": "managed", "type": "aws_iam_role_policy_attachment", "name": "logs", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"role": "failover", "policy_arn": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"}},
+      {"address": "aws_autoscaling_group.standby", "mode": "managed", "type": "aws_autoscaling_group", "name": "standby", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"region": "us-west-2", "min_size": 0, "name": "standby"}},
+      {"address": "random_id.x", "mode": "managed", "type": "random_id", "name": "x", "provider_name": "registry.terraform.io/hashicorp/random", "schema_version": 0, "values": {}}
+    ],
+    "child_modules": [{"address": "module.dns[\"a.b\"]", "resources": [
+      {"address": "module.dns[\"a.b\"].aws_s3_bucket.logs", "mode": "managed", "type": "aws_s3_bucket", "name": "logs", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {"bucket": "logs"}},
+      {"address": "module.dns[\"a.b\"].aws_sns_topic.t", "mode": "managed", "type": "aws_sns_topic", "name": "t", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {}}
+    ]}]
+  }},
+  "resource_changes": [
+    {"address": "aws_kms_replica_key.west", "mode": "managed", "type": "aws_kms_replica_key", "name": "west", "change": {"actions": ["create"], "before": null, "after": {}, "after_unknown": {"primary_key_arn": true, "arn": true}}},
+    {"address": "aws_iam_role_policy.inline", "mode": "managed", "type": "aws_iam_role_policy", "name": "inline", "change": {"actions": ["create"], "before": null, "after": {}, "after_unknown": {"policy": true}}},
+    {"address": "aws_autoscaling_group.standby", "mode": "managed", "type": "aws_autoscaling_group", "name": "standby", "change": {"actions": ["create"], "before": null, "after": {}, "after_unknown": {"desired_capacity": true}}}
+  ],
+  "prior_state": {"format_version": "1.0", "terraform_version": "1.17.2", "values": {"root_module": {"resources": [
+    {"address": "data.aws_caller_identity.me", "mode": "data", "type": "aws_caller_identity", "name": "me", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {}},
+    {"address": "aws_s3_bucket.removed", "mode": "managed", "type": "aws_s3_bucket", "name": "removed", "provider_name": "registry.terraform.io/hashicorp/aws", "schema_version": 0, "values": {}}
+  ]}}},
+  "configuration": {
+    "provider_config": {
+      "aws": {"name": "aws", "expressions": {"region": {"references": ["var.primary"]}}},
+      "aws.west": {"name": "aws", "alias": "west", "expressions": {"region": {"constant_value": "us-west-2"}}}
+    },
+    "root_module": {
+      "variables": {"primary": {"default": "eu-west-1"}},
+      "resources": [
+        {"address": "aws_kms_key.main", "mode": "managed", "type": "aws_kms_key", "name": "main", "provider_config_key": "aws", "schema_version": 0, "expressions": {"multi_region": {"constant_value": true}}},
+        {"address": "aws_kms_replica_key.west", "mode": "managed", "type": "aws_kms_replica_key", "name": "west", "provider_config_key": "aws.west", "schema_version": 0, "expressions": {"primary_key_arn": {"references": ["aws_kms_key.main.arn", "aws_kms_key.main"]}}},
+        {"address": "aws_dynamodb_table.payments", "mode": "managed", "type": "aws_dynamodb_table", "name": "payments", "provider_config_key": "aws", "schema_version": 0, "expressions": {"name": {"constant_value": "payments"}, "server_side_encryption": [{"kms_key_arn": {"references": ["aws_kms_key.main.arn", "aws_kms_key.main"]}}]}},
+        {"address": "aws_secretsmanager_secret.api", "mode": "managed", "type": "aws_secretsmanager_secret", "name": "api", "provider_config_key": "aws", "schema_version": 0, "expressions": {}, "count_expression": {"constant_value": 1}},
+        {"address": "aws_lambda_function.failover", "mode": "managed", "type": "aws_lambda_function", "name": "failover", "provider_config_key": "aws", "schema_version": 0, "expressions": {"role": {"references": ["aws_iam_role.failover.arn", "aws_iam_role.failover"]}, "environment": [{"variables": {"references": ["aws_dynamodb_table.payments.name", "aws_dynamodb_table.payments", "module.dns[\"a.b\"].logs", "module.dns"]}}], "s3_bucket": {"references": ["aws_s3_bucket.code.id", "aws_s3_bucket.code"]}}},
+        {"address": "aws_iam_role.failover", "mode": "managed", "type": "aws_iam_role", "name": "failover", "provider_config_key": "aws", "schema_version": 0, "expressions": {"name": {"constant_value": "failover"}}},
+        {"address": "aws_iam_role_policy.inline", "mode": "managed", "type": "aws_iam_role_policy", "name": "inline", "provider_config_key": "aws", "schema_version": 0, "expressions": {"role": {"references": ["aws_iam_role.failover.id", "aws_iam_role.failover"]}, "policy": {"references": ["data.aws_iam_policy_document.late.json", "data.aws_iam_policy_document.late"]}}},
+        {"address": "aws_iam_role_policy_attachment.logs", "mode": "managed", "type": "aws_iam_role_policy_attachment", "name": "logs", "provider_config_key": "aws", "schema_version": 0, "expressions": {"role": {"constant_value": "failover"}}},
+        {"address": "aws_autoscaling_group.standby", "mode": "managed", "type": "aws_autoscaling_group", "name": "standby", "provider_config_key": "aws", "schema_version": 0, "expressions": {}},
+        {"address": "data.aws_iam_policy_document.late", "mode": "data", "type": "aws_iam_policy_document", "name": "late", "provider_config_key": "aws", "schema_version": 0, "expressions": {"statement": [{"resources": {"references": ["aws_secretsmanager_secret.api[0].arn", "aws_secretsmanager_secret.api[0]", "aws_secretsmanager_secret.api"]}}]}},
+        {"address": "data.aws_caller_identity.me", "mode": "data", "type": "aws_caller_identity", "name": "me", "provider_config_key": "aws", "schema_version": 0}
+      ],
+      "module_calls": {"dns": {"source": "./modules/dns", "for_each_expression": {"constant_value": ["a.b"]}, "expressions": {"key": {"references": ["aws_kms_key.main.arn", "aws_kms_key.main"]}}, "module": {
+        "outputs": {"logs": {"expression": {"references": ["aws_s3_bucket.logs.arn", "aws_s3_bucket.logs"]}}},
+        "resources": [
+          {"address": "aws_s3_bucket.logs", "mode": "managed", "type": "aws_s3_bucket", "name": "logs", "provider_config_key": "aws.west", "schema_version": 0, "expressions": {"bucket": {"constant_value": "logs"}}},
+          {"address": "aws_sns_topic.t", "mode": "managed", "type": "aws_sns_topic", "name": "t", "provider_config_key": "aws", "schema_version": 0, "expressions": {"kms_master_key_id": {"references": ["var.key"]}}}
+        ],
+        "variables": {"key": {}}
+      }}}
+    }
+  }
+}

@@ -12,8 +12,9 @@ Read this first when resuming. Sections are defined in [PLAN.md](PLAN.md).
 | 4. Knowledge base | Done |
 | 5. Configuration | Done |
 | 6. Dependency graph | Done |
-| 7. Terraform analyzers | Next |
-| 8 to 21 | Not started |
+| 7. Terraform analyzers | Done |
+| 8. CloudFormation, CDK and Step Functions analyzers | Next |
+| 9 to 21 | Not started |
 
 ## Build machine
 
@@ -63,3 +64,10 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - Graph, builder and exports in `internal/graph`, and `ssc graph`. Decisions are in ADR-0008.
 - Only the configuration feeds the graph so far. Analyzers in sections 7 to 11 add calls and resources through `graph.Builder`.
+
+### 7. Terraform analyzers
+
+- Model of resources in `internal/infra`, readers in `internal/analyze/terraform`, `ssc graph --plan`. Decisions and limits are in ADR-0009.
+- Measuring hostile input showed that the HCL parser overflows the stack, so limits are checked on tokens first.
+- For section 8: `infra.Resource.Definition` holds state machines and runbooks as text with placeholders. Reuse `infra.Link`.
+- For section 15: replace trust in the handwritten plan fixture with real plans.

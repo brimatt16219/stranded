@@ -37,6 +37,8 @@ The build prompt asks for current versions to be checked and pinned. The version
 
 CloudFormation is parsed with `go.yaml.in/yaml/v3` directly, which the spec allows. The latest `goformation` v7 release on the module proxy dates from April 2024.
 
+`golang.org/x/text`, which HCL needs, is raised above the version HCL asks for, because v0.31.0 has a known infinite loop (GO-2026-5970) that HCL evaluation can reach.
+
 Each dependency enters `go.mod` in the section that first uses it. AWS service modules are versioned separately and are pinned there too.
 
 ## Alternatives considered

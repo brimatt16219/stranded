@@ -129,7 +129,7 @@ Each finding includes the path, the call site (file and line, or resource addres
 
 ### Infrastructure (Terraform, CloudFormation, CDK)
 
-- Parse Terraform plan JSON (preferred, since it has resolved values) and, as a fallback, HCL files with HashiCorp's `hcl` library; parse CloudFormation JSON and YAML, including CDK synth output.
+- Parse Terraform plan JSON (preferred, since it has resolved values) and HCL files with HashiCorp's `hcl` library, as a fallback and for what plans leave out (ADR-0009); parse CloudFormation JSON and YAML, including CDK synth output.
 - Extract resource addresses, regions (from provider aliases), replication settings (KMS multi-region keys, Secrets Manager replicas, S3 replication, DynamoDB global tables, ECR replication), Route 53 record types and failover policies, ARC resources, Lambda and Step Functions definitions, and IAM policies attached to recovery roles.
 - Step Functions definitions are parsed for AWS SDK service integrations (`arn:aws:states:::aws-sdk:<service>:<action>`).
 
@@ -202,6 +202,7 @@ stranded/
     kb/                    # knowledge base loader and validator
     opmap/                 # generated SDK operation map
     graph/                 # dependency graph, exports
+    infra/                 # model of cloud resources, linked to the graph
     analyze/terraform/  analyze/cfn/  analyze/code/  analyze/ci/  analyze/scripts/  analyze/cloudtrail/
     rules/                 # SSC001 to SSC012, Rego engine
     drill/                 # blackout policies, triggers, observers, cleanup
@@ -238,7 +239,7 @@ stranded/
 | --- | --- |
 | `ssc init` | Writes a starter `ssc.yaml` by detecting Terraform, CloudFormation and workflows in the repo |
 | `ssc scan [--plan plan.json] [--format text,json,sarif,md]` | Builds the graph, runs all rules and reports findings |
-| `ssc graph --out graph.mmd` | Exports the dependency graph (Mermaid or JSON) |
+| `ssc graph [--plan plan.json] --out graph.mmd` | Exports the dependency graph (Mermaid or JSON) |
 | `ssc explain <finding-id or rule>` | Explains a finding or rule with sources and fixes |
 | `ssc kb list` and `ssc kb check` | Browses the knowledge base and validates citations |
 | `ssc cloudtrail --logs <dir or s3://...> --role <arn> --since <time>` | Compares real calls with static findings |

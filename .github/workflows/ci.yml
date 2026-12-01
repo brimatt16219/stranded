@@ -30,9 +30,12 @@ jobs:
           go-version-file: go.mod
       - run: go build ./...
       - run: go test -race -shuffle=on ./...
-      - name: Fuzz the configuration reader
+      - name: Fuzz the parsers
         if: runner.os == 'Linux'
-        run: go test -run '^$' -fuzz FuzzParse -fuzztime 30s ./internal/config
+        run: |
+          go test -run '^$' -fuzz FuzzParse -fuzztime 30s -fuzzminimizetime 20x ./internal/config
+          go test -run '^$' -fuzz FuzzPlan -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/terraform
+          go test -run '^$' -fuzz FuzzHCL -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/terraform
 
   lint:
     runs-on: ubuntu-latest

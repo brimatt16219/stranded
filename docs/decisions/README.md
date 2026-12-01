@@ -12,3 +12,4 @@ Each record explains one decision that the spec left open, or one deviation from
 | [0006](0006-plane-classification.md) | Where plane classifications and IAM actions come from |
 | [0007](0007-configuration.md) | Shape and strictness of `ssc.yaml` |
 | [0008](0008-dependency-graph.md) | Nodes, edges and exports of the dependency graph |
+| [0009](0009-terraform-analysis.md) | How Terraform is read |

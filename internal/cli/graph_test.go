@@ -117,3 +117,48 @@ func TestWriteFileKeepsTheOldFileOnFailure(t *testing.T) {
 		t.Errorf("temporary file left behind: %v, %v", entries, err)
 	}
 }
+
+func TestGraphReadsTerraform(t *testing.T) {
+	dir := t.TempDir()
+	stack := filepath.Join("..", "analyze", "terraform", "testdata")
+	if err := os.CopyFS(filepath.Join(dir, "stack"), os.DirFS(filepath.Join(stack, "stack"))); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "ssc.yaml")
+	content := "operating_regions: [us-east-1]\ninputs: {terraform: [stack]}\nrecovery_paths: [{name: p, runs: [{lambda: failover}, {lambda: nope}]}]\n"
+	if err := os.WriteFile(file, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	plan := filepath.Join(stack, "plan.json")
+	for name, args := range map[string][]string{"hcl": nil, "plan": {"--plan", plan}} {
+		t.Run(name, func(t *testing.T) {
+			code, stdout, stderr := runCLI(t, append([]string{"graph", "--config", file, "--format", "json"}, args...)...)
+			if code != 0 {
+				t.Fatalf("code = %d, stderr = %q", code, stderr)
+			}
+			for _, want := range []string{"resource:aws_kms_key.main", "stack/main.tf"} {
+				if !strings.Contains(stdout, want) {
+					t.Errorf("graph does not mention %s", want)
+				}
+			}
+			if !strings.Contains(stderr, `lambda "nope"`) {
+				t.Errorf("stderr = %q, want a warning", stderr)
+			}
+		})
+	}
+	if code, _, _ := runCLI(t, "graph", "--config", file, "--plan", file); code != 3 {
+		t.Errorf("invalid plan: code = %d, want 3", code)
+	}
+
+	// Two directories with the same addresses cannot be told apart.
+	if err := os.CopyFS(filepath.Join(dir, "copy"), os.DirFS(filepath.Join(stack, "stack"))); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte(strings.Replace(content, "[stack]", "[stack, copy]", 1)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := runCLI(t, "graph", "--config", file)
+	if code != 3 || !strings.Contains(stderr, "declared in both") {
+		t.Errorf("code = %d, stderr = %q", code, stderr)
+	}
+}
