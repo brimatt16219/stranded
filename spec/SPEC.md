@@ -198,6 +198,7 @@ stranded/
   cmd/ssc/                 # CLI
   internal/
     config/                # ssc.yaml, recovery paths
+    awsid/  severity/  logging/  cli/  repocheck/
     kb/                    # knowledge base loader and validator
     opmap/                 # generated SDK operation map
     graph/                 # dependency graph, exports
@@ -252,7 +253,7 @@ Global flags: `--log-level`, `--log-format` and `--version`. Logs go to stderr (
 
 ### Configuration (`ssc.yaml`)
 
-Recovery paths (section 2), operating regions, sandbox accounts, severity overrides, suppressions with required justifications, custom Rego rule directories, and the minimum knowledge-base version.
+Recovery paths (section 2), operating regions, sandbox accounts, severity overrides, suppressions with required justifications, custom Rego rule directories, the minimum knowledge-base version, the fail level (`fail_on`) and the inputs to analyze. Unknown fields are errors. Besides the kinds shown in section 2, a path can run a `runbook` or a Terraform `module`, and a lambda can name its `code` directory (ADR-0007).
 
 ### GitHub Action
 

@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/brimatt16219/stranded/internal/awsid"
 	"github.com/brimatt16219/stranded/internal/opmap"
 )
 
 var (
 	idPattern     = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	regionPattern = regexp.MustCompile(`^[a-z]{2}(-[a-z]+)+-\d$`)
 	actionPattern = regexp.MustCompile(`^[a-z0-9-]+:[A-Za-z0-9-]+$`)
 	hostPattern   = regexp.MustCompile(`^(\{region\}\.)?[a-z0-9-]+(\.([a-z0-9-]+|\{region\}))+$`)
 	snapPattern   = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -130,7 +130,7 @@ func (v *validator) fact(f *Fact) {
 		v.usedConditions[f.When] = true
 	}
 	for _, r := range f.Regions {
-		if !regionPattern.MatchString(r) {
+		if !awsid.IsRegion(r) {
 			v.addf("%s: %q is not a region", at, r)
 		}
 	}

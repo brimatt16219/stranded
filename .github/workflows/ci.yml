@@ -30,6 +30,9 @@ jobs:
           go-version-file: go.mod
       - run: go build ./...
       - run: go test -race -shuffle=on ./...
+      - name: Fuzz the configuration reader
+        if: runner.os == 'Linux'
+        run: go test -run '^$' -fuzz FuzzParse -fuzztime 30s ./internal/config
 
   lint:
     runs-on: ubuntu-latest
