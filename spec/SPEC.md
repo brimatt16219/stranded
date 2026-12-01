@@ -242,7 +242,9 @@ stranded/
 | `ssc drill cleanup` | Removes any leftover blackout policies and stops experiments |
 | `ssc policy <path>` | Generates a least-privilege recovery-role policy from the graph (for SSC009) |
 
-Exit codes: 0 no findings at or above the fail level, 1 findings, 2 drill failed, 3 configuration error, 64 usage error.
+Exit codes: 0 no findings at or above the fail level, 1 findings, 2 drill failed, 3 configuration error, 64 usage error, 70 internal error (ADR-0004).
+
+Global flags: `--log-level`, `--log-format` and `--version`. Logs go to stderr (ADR-0004).
 
 ### Configuration (`ssc.yaml`)
 

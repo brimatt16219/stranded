@@ -5,8 +5,15 @@
 ## How work is delivered
 
 - One section of `docs/dev/PLAN.md` at a time, one commit per section (ADR-0001).
-- A section is committed only when its checks in the plan pass.
-- After each commit, explain the section to the owner, then wait before starting the next.
+- The owner makes every commit. Never run `git commit`.
+- When a section's checks in the plan pass, explain the section to the owner, then wait before starting the next.
+
+## Checks
+
+- `gofmt -l .`, `go vet -tags integration ./...`, `go test -shuffle=on ./...`, `golangci-lint run`
+- `go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags integration ./...`
+- `go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...`
+- With Docker: `docker compose up --detach --wait`, then `go test -tags integration -count=1 ./test/integration/...`
 
 ## Rules that always apply
 

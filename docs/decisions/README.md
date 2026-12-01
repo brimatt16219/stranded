@@ -7,3 +7,4 @@ Each record explains one decision that the spec left open, or one deviation from
 | [0001](0001-sectional-delivery.md) | Build in reviewed sections, one commit each |
 | [0002](0002-pinned-versions.md) | Pinned toolchain and dependency versions |
 | [0003](0003-local-drill-enforcement.md) | Pin LocalStack 4.14.0 and enforce the blackout in an `ssc` gateway |
+| [0004](0004-cli-conventions.md) | Module path, internal error code and global flags |
