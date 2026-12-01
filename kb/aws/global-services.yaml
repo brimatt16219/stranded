@@ -1,0 +1,153 @@
+facts:
+  - id: iam-control-plane
+    kind: global-service
+    services: [IAM]
+    plane: control
+    regions: [us-east-1]
+    summary: All public IAM APIs are control plane, hosted in us-east-1. Existing principals keep authenticating and authorizing in every region when it is impaired.
+    sources: [global-services, partitional-practices]
+  - id: organizations-control-plane
+    kind: global-service
+    services: [Organizations]
+    plane: control
+    regions: [us-east-1]
+    summary: All public Organizations APIs are control plane, hosted in us-east-1. Existing policies are still evaluated when it is impaired.
+    sources: [global-services, partitional-practices]
+  - id: account-control-plane
+    kind: global-service
+    services: [Account]
+    plane: control
+    regions: [us-east-1]
+    summary: All public Account Management APIs are control plane, hosted in us-east-1.
+    sources: [global-services, partitional-practices]
+  - id: route53-control-plane
+    kind: global-service
+    services: [Route 53]
+    plane: control
+    regions: [us-east-1]
+    summary: All public Route 53 APIs are control plane, hosted in us-east-1. DNS resolution, health checks and the routing changes they cause are data plane and have no API call.
+    sources: [global-services, partitional-practices]
+  - id: route53-accelerated-recovery
+    kind: global-service
+    services: [Route 53]
+    operations:
+      - ChangeResourceRecordSets
+      - CreateResourceRecordSetProtections
+      - DeleteResourceRecordSetProtections
+      - GetChange
+      - GetGeoLocation
+      - GetHostedZone
+      - GetHostedZoneCount
+      - GetHostedZoneLimit
+      - GetReusableDelegationSet
+      - GetReusableDelegationSetLimit
+      - ListGeoLocations
+      - ListHostedZones
+      - ListHostedZonesByName
+      - ListResourceRecordSetProtections
+      - ListResourceRecordSets
+      - ListReusableDelegationSets
+    plane: control
+    regions: [us-west-2]
+    when: route53-accelerated-recovery
+    summary: With accelerated recovery enabled beforehand, these operations for public hosted zones fail over to us-west-2, with a recovery time objective of 60 minutes. They are still control plane.
+    sources: [accelerated-recovery, partitional-practices]
+  - id: route53-domains-control-plane
+    kind: global-service
+    services: [Route 53 Domains]
+    plane: control
+    regions: [us-east-1]
+    summary: Domain registration is hosted only in us-east-1, as part of the Route 53 control plane.
+    sources: [partitional-practices]
+  - id: cloudfront-control-plane
+    kind: global-service
+    services: [CloudFront]
+    plane: control
+    regions: [us-east-1]
+    summary: The CloudFront APIs that manage distributions, invalidations and CloudFront Functions are control plane, hosted in us-east-1. Distributions keep serving and origin failover keeps working when it is impaired.
+    sources: [global-services, partitional-practices]
+  - id: cloudfront-keyvaluestore
+    kind: global-service
+    services: [CloudFront KeyValueStore]
+    regions: [us-east-1]
+    summary: The KeyValueStore API is hosted in us-east-1, so updating a key depends on it. Functions at the edge read existing keys without it.
+    sources: [partitional-practices]
+  - id: lambda-at-edge-control-plane
+    kind: global-service
+    services: [Lambda]
+    operations: [CreateFunction, UpdateFunctionCode, UpdateFunctionConfiguration, PublishVersion]
+    plane: control
+    regions: [us-east-1]
+    when: lambda-at-edge
+    interpreted: true
+    summary: The Lambda@Edge control plane is in us-east-1. Deploying or updating these functions should not be part of recovery.
+    sources: [partitional-practices]
+  - id: waf-classic-control-plane
+    kind: global-service
+    services: [WAF]
+    plane: control
+    regions: [us-east-1]
+    summary: The AWS WAF Classic control plane for CloudFront is in us-east-1. Existing web ACLs keep working when it is impaired.
+    sources: [global-services, partitional-practices]
+  - id: wafv2-cloudfront-control-plane
+    kind: global-service
+    services: [WAFV2]
+    plane: control
+    regions: [us-east-1]
+    when: waf-scope-cloudfront
+    summary: AWS WAF calls for CloudFront go to us-east-1. Existing web ACLs keep working when it is impaired.
+    sources: [global-services, partitional-practices, waf-scope]
+  - id: acm-cloudfront-control-plane
+    kind: global-service
+    services: [ACM]
+    plane: control
+    regions: [us-east-1]
+    when: acm-for-cloudfront
+    summary: Custom certificates for CloudFront depend on the ACM control plane in us-east-1. Existing certificates and automatic renewal keep working when it is impaired.
+    sources: [global-services, partitional-practices]
+  - id: global-accelerator-control-plane
+    kind: global-service
+    services: [Global Accelerator]
+    plane: control
+    regions: [us-west-2]
+    summary: All public Global Accelerator APIs are control plane, hosted in us-west-2, including traffic dials and endpoint weights. Existing routing and health checks keep working when it is impaired.
+    sources: [global-services, partitional-practices]
+  - id: shield-control-plane
+    kind: global-service
+    services: [Shield]
+    plane: control
+    regions: [us-east-1]
+    summary: All public Shield Advanced APIs are control plane, hosted in us-east-1. Configured protection keeps working when it is impaired.
+    sources: [global-services, partitional-practices]
+  - id: network-manager-control-plane
+    kind: global-service
+    services: [NetworkManager]
+    plane: control
+    regions: [us-west-2]
+    summary: Network Manager is a control-plane-only service, hosted in us-west-2.
+    sources: [global-services, partitional-practices]
+  - id: arc-routing-control-plane
+    kind: global-service
+    services: [Route53 Recovery Control Config, Route53 Recovery Readiness]
+    plane: control
+    regions: [us-west-2]
+    summary: The ARC Recovery Control Configuration and Recovery Readiness APIs are control plane, hosted in us-west-2. This includes DescribeCluster, so cluster endpoints should be stored beforehand.
+    sources: [global-services, partitional-practices]
+  - id: arc-region-switch-control-plane
+    kind: global-service
+    services: [ARC Region switch]
+    operations:
+      - CreatePlan
+      - DeletePlan
+      - GetPlan
+      - ListPlans
+      - ListRoute53HealthChecks
+      - ListTagsForResource
+      - TagResource
+      - UntagResource
+      - UpdatePlan
+    plane: control
+    regions: [us-east-1]
+    interpreted: true
+    summary: Managing Region switch plans is control plane. The whitepaper table gives us-west-2 for ARC as a whole, but the only control-plane endpoint AWS lists for Region switch is in us-east-1.
+    sources: [region-switch-operations, arc-endpoints, partitional-practices]

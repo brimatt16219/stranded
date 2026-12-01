@@ -1,0 +1,129 @@
+facts:
+  - id: s3-bucket-configuration
+    kind: globally-scoped
+    services: [S3]
+    operations:
+      - PutBucketCors
+      - DeleteBucketCors
+      - PutBucketAccelerateConfiguration
+      - PutBucketRequestPayment
+      - PutObjectLockConfiguration
+      - PutBucketTagging
+      - DeleteBucketTagging
+      - PutBucketReplication
+      - DeleteBucketReplication
+      - PutBucketEncryption
+      - DeleteBucketEncryption
+      - PutBucketLifecycleConfiguration
+      - DeleteBucketLifecycle
+      - PutBucketNotificationConfiguration
+      - PutBucketLogging
+      - PutBucketVersioning
+      - PutBucketPolicy
+      - DeleteBucketPolicy
+      - PutBucketOwnershipControls
+      - DeleteBucketOwnershipControls
+      - PutBucketAcl
+      - PutPublicAccessBlock
+      - DeletePublicAccessBlock
+    unmodeled: [DeleteBucketLogging]
+    plane: control
+    regions: [us-east-1]
+    interpreted: true
+    summary: These bucket configuration operations depend on us-east-1 whatever the bucket's region. AWS lists some under older or longer names than the SDKs use.
+    sources: [global-services]
+  - id: s3-bucket-names
+    kind: globally-scoped
+    services: [S3]
+    operations: [CreateBucket, DeleteBucket]
+    plane: control
+    regions: [us-east-1]
+    summary: Creating and deleting buckets depends on us-east-1, because bucket names are globally unique. Recovery should not depend on a specific name being available.
+    sources: [global-services]
+  - id: s3-mrap-control-plane
+    kind: globally-scoped
+    services: [S3 Control]
+    operations:
+      - CreateMultiRegionAccessPoint
+      - DeleteMultiRegionAccessPoint
+      - PutMultiRegionAccessPointPolicy
+    plane: control
+    regions: [us-west-2]
+    interpreted: true
+    summary: Creating, changing and deleting Multi-Region Access Points goes to us-west-2, and also depends on Global Accelerator, Route 53 and ACM.
+    sources: [global-services, mrap-operations]
+  - id: api-gateway-edge-optimized
+    kind: globally-scoped
+    services: [API Gateway]
+    operations: [CreateRestApi, ImportRestApi]
+    plane: control
+    regions: [us-east-1]
+    depends_on: CloudFront
+    when: api-gateway-edge-optimized
+    interpreted: true
+    summary: Creating an edge-optimized API endpoint depends on the CloudFront control plane in us-east-1.
+    sources: [global-services]
+  - id: sts-assume-root
+    kind: globally-scoped
+    services: [STS]
+    operations: [AssumeRoot]
+    regions: [us-east-1]
+    depends_on: IAM
+    summary: AssumeRoot depends on the IAM control plane, unlike every other STS operation, and should not be part of recovery.
+    sources: [endpoint-practices, global-services]
+  - id: ec2-public-dns
+    kind: globally-scoped
+    services: [EC2]
+    operations: [RunInstances]
+    plane: control
+    regions: [us-east-1]
+    depends_on: Route 53
+    when: ec2-public-ip
+    interpreted: true
+    summary: Launching an instance with a public IP address depends on the Route 53 control plane in us-east-1, for its public DNS name.
+    sources: [scoped-practices]
+  - id: elb-provisioning
+    kind: globally-scoped
+    services: [Elastic Load Balancing v2]
+    operations: [CreateLoadBalancer]
+    plane: control
+    regions: [us-east-1]
+    depends_on: Route 53
+    interpreted: true
+    summary: Provisioning an Application or Network Load Balancer creates Route 53 health checks, which depends on the Route 53 control plane in us-east-1.
+    sources: [scoped-practices]
+  - id: dsql-provisioning
+    kind: globally-scoped
+    services: [DSQL]
+    operations: [CreateCluster]
+    plane: control
+    regions: [us-east-1]
+    depends_on: Route 53
+    interpreted: true
+    summary: Provisioning an Aurora DSQL cluster depends on the Route 53 control plane in us-east-1.
+    sources: [scoped-practices]
+  - id: identity-center-permission-sets
+    kind: globally-scoped
+    services: [SSO Admin]
+    operations: [CreatePermissionSet, UpdatePermissionSet, ProvisionPermissionSet]
+    plane: control
+    regions: [us-east-1]
+    depends_on: IAM
+    interpreted: true
+    summary: Creating, updating and provisioning permission sets depends on the IAM control plane in us-east-1.
+    sources: [scoped-practices]
+  - id: identity-center-instance
+    kind: globally-scoped
+    services: [SSO Admin]
+    operations: [CreateInstance]
+    plane: control
+    regions: [us-east-1]
+    interpreted: true
+    summary: Creating an IAM Identity Center instance in any region depends on us-east-1.
+    sources: [scoped-practices]
+  - id: identity-center-control-plane
+    kind: plane
+    services: [SSO Admin]
+    plane: control
+    summary: All public IAM Identity Center APIs are control plane.
+    sources: [scoped-practices]

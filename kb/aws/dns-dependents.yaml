@@ -1,0 +1,66 @@
+# Services whose create, update and delete operations depend on the Route 53
+# control plane in us-east-1. AWS says its list is not exhaustive. It does not
+# name operations, so these facts do not classify any.
+facts:
+  - id: dns-dependents-with-recovery-endpoint
+    kind: dns-dependent
+    services:
+      - VPC Lattice
+      - RDS
+      - Elastic Load Balancing
+      - Elastic Load Balancing v2
+      - DocDB
+      - Neptune
+      - Redshift
+      - Redshift Serverless
+      - ElastiCache
+      - MemoryDB
+      - DAX
+      - Elastic Beanstalk
+      - MediaConvert
+      - CloudFront
+    regions: [us-east-1]
+    depends_on: Route 53
+    recovery_endpoint: true
+    when: creates-updates-deletes
+    summary: Provisioning depends on the Route 53 control plane in us-east-1. AWS uses an internal recovery endpoint to continue during an impairment, possibly with delays.
+    sources: [global-services, scoped-practices]
+  - id: dns-dependents
+    kind: dns-dependent
+    services:
+      - EKS
+      - API Gateway
+      - ApiGatewayV2
+      - Global Accelerator
+      - OpenSearch
+    regions: [us-east-1]
+    depends_on: Route 53
+    when: creates-updates-deletes
+    summary: Provisioning depends on the Route 53 control plane in us-east-1, and AWS lists no recovery endpoint.
+    sources: [global-services]
+  - id: dns-dependents-privatelink
+    kind: dns-dependent
+    services: [EC2]
+    operations: [CreateVpcEndpoint, ModifyVpcEndpoint, DeleteVpcEndpoints]
+    regions: [us-east-1]
+    depends_on: Route 53
+    interpreted: true
+    summary: Creating, updating and deleting PrivateLink VPC endpoints depends on the Route 53 control plane in us-east-1.
+    sources: [global-services]
+  - id: dns-dependents-lambda-urls
+    kind: dns-dependent
+    services: [Lambda]
+    operations: [CreateFunctionUrlConfig, UpdateFunctionUrlConfig, DeleteFunctionUrlConfig]
+    regions: [us-east-1]
+    depends_on: Route 53
+    interpreted: true
+    summary: Creating, updating and deleting Lambda function URLs depends on the Route 53 control plane in us-east-1.
+    sources: [global-services]
+  - id: dns-dependents-ecs
+    kind: dns-dependent
+    services: [ECS]
+    regions: [us-east-1]
+    depends_on: Route 53
+    when: ecs-dns-service-discovery
+    summary: ECS with DNS-based service discovery manages Route 53 DNS through AWS Cloud Map, and depends on the Route 53 control plane in us-east-1.
+    sources: [global-services]

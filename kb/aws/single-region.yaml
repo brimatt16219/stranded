@@ -1,0 +1,52 @@
+facts:
+  - id: healthscribe
+    kind: single-region
+    services: [Transcribe]
+    operations: [StartMedicalScribeJob, GetMedicalScribeJob, ListMedicalScribeJobs, DeleteMedicalScribeJob]
+    regions: [us-east-1]
+    summary: AWS HealthScribe is offered only in us-east-1.
+    sources: [global-services, healthscribe]
+  - id: healthscribe-streaming
+    kind: single-region
+    services: [Transcribe Streaming]
+    operations: [StartMedicalScribeStream, GetMedicalScribeStream]
+    regions: [us-east-1]
+    summary: AWS HealthScribe is offered only in us-east-1.
+    sources: [global-services, healthscribe]
+  - id: marketplace
+    kind: single-region
+    services: [Marketplace Catalog, Marketplace Commerce Analytics, Marketplace Entitlement Service]
+    regions: [us-east-1]
+    summary: These AWS Marketplace services are offered only in us-east-1.
+    sources: [global-services]
+  - id: billing-and-cost
+    kind: single-region
+    services: [Cost Explorer, Cost and Usage Report Service, Cost Optimization Hub, BCM Data Exports, FreeTier]
+    regions: [us-east-1]
+    summary: These billing and cost management services are offered only in us-east-1.
+    sources: [global-services]
+  - id: billing-conductor
+    kind: single-region
+    services: [billingconductor]
+    regions: [us-east-1]
+    summary: AWS Billing Conductor is offered only in us-east-1.
+    sources: [global-services]
+  - id: chime
+    kind: single-region
+    services: [Chime]
+    unmodeled: [Legacy Chime SDK]
+    regions: [us-east-1]
+    summary: Amazon Chime and the legacy Chime SDK service are offered only in us-east-1.
+    sources: [global-services]
+  - id: deepracer
+    kind: single-region
+    unmodeled: [AWS DeepRacer]
+    regions: [us-east-1]
+    summary: AWS DeepRacer is offered only in us-east-1 and has no SDK client.
+    sources: [global-services]
+  - id: device-farm
+    kind: single-region
+    services: [Device Farm]
+    regions: [us-west-2]
+    summary: AWS Device Farm is offered only in us-west-2.
+    sources: [global-services]

@@ -1,0 +1,57 @@
+facts:
+  - id: arc-routing-data-plane
+    kind: plane
+    services: [Route53 Recovery Cluster]
+    plane: data
+    summary: ARC routing controls are read and changed through the recovery cluster, which is data plane and has five regional endpoints.
+    sources: [partitional-practices]
+  - id: arc-region-switch-data-plane
+    kind: plane
+    services: [ARC Region switch]
+    operations:
+      - ApprovePlanExecutionStep
+      - CancelPlanExecution
+      - GetPlanEvaluationStatus
+      - GetPlanExecution
+      - GetPlanInRegion
+      - ListPlanExecutionEvents
+      - ListPlanExecutions
+      - ListPlansInRegion
+      - ListRoute53HealthChecksInRegion
+      - StartPlanExecution
+      - UpdatePlanExecution
+      - UpdatePlanExecutionStep
+    plane: data
+    interpreted: true
+    summary: Executing a Region switch plan uses the independent data plane in each region.
+    sources: [region-switch-operations, partitional-practices]
+  - id: sts-data-plane
+    kind: plane
+    services: [STS]
+    plane: data
+    summary: STS is a data-plane-only service with regional endpoints.
+    sources: [endpoint-practices]
+  - id: s3-object-data-plane
+    kind: plane
+    services: [S3]
+    operations: [GetObject, PutObject]
+    plane: data
+    interpreted: true
+    summary: Getting and putting objects is the S3 data plane.
+    sources: [planes]
+  - id: s3-mrap-routes
+    kind: plane
+    services: [S3 Control]
+    operations: [GetMultiRegionAccessPointRoutes, SubmitMultiRegionAccessPointRoutes]
+    plane: data
+    regions: [ap-northeast-1, ap-southeast-2, eu-west-1, us-east-1, us-west-2]
+    summary: Multi-Region Access Point failover controls are hosted in five regions. The whitepaper treats them as data plane operations suitable for shifting traffic, although the S3 guide calls them the failover control plane.
+    sources: [global-services, mrap-operations]
+  - id: ec2-launch-control-plane
+    kind: plane
+    services: [EC2]
+    operations: [RunInstances]
+    plane: control
+    interpreted: true
+    summary: Launching an EC2 instance is a control plane action.
+    sources: [planes]

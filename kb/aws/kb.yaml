@@ -1,0 +1,3 @@
+# Version of the knowledge base. Change it whenever a fact changes.
+version: 2026.11.30
+partition: aws

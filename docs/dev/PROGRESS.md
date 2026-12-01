@@ -9,8 +9,9 @@ Read this first when resuming. Sections are defined in [PLAN.md](PLAN.md).
 | 1. Foundation | Done |
 | 2. Go module and CLI skeleton | Done. The LocalStack check moved to section 17, because Docker is not installed |
 | 3. Smithy operation map | Done |
-| 4. Knowledge base | Next |
-| 5 to 21 | Not started |
+| 4. Knowledge base | Done |
+| 5. Configuration | Next |
+| 6 to 21 | Not started |
 
 ## Build machine
 
@@ -42,3 +43,10 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 - The model checkout is in `~/ssc-tools/api-models`, outside the repository.
 - For section 4: IAM prefixes must come from cited AWS documentation, not from the models.
 - For section 16: 95 services have no CloudTrail event source in their model.
+
+### 4. Knowledge base
+
+- 53 facts with 14 AWS sources in `kb/aws`, loader and validator in `internal/kb`, `ssc kb list` and `ssc kb check`. Decisions are in ADR-0006.
+- Every region and host in the facts appears on a page the fact cites. Every operation does too, or the fact is marked `interpreted` (18 facts).
+- For section 12: unclassified operations are unknown, not safe. Conditional facts need analyzers to decide `when`.
+- For section 19: 912 operations have unknown IAM actions.

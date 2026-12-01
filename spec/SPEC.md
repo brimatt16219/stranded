@@ -99,8 +99,10 @@ Nodes are recovery paths, compute units (functions, workflows, scripts), roles a
 - **Planes:** for each service and operation, whether it is data plane or control plane (for example Route 53 `ChangeResourceRecordSets` is control plane; Route 53 DNS resolution and health checks are data plane; ARC routing-control state changes are data plane).
 - **Control plane locations:** the global services table from AWS's fault-isolation whitepaper (IAM, Organizations, Account Management, Route 53, CloudFront, WAF and ACM for CloudFront, Shield Advanced in us-east-1; ARC, Network Manager and Global Accelerator in us-west-2), including the Route 53 standby control-plane endpoint in us-west-2 added in December 2025.
 - **Globally scoped operations:** S3 bucket configuration and `CreateBucket`, Route 53 DNS provisioning used by ELB, RDS and CloudFront, API Gateway edge-optimized endpoints.
-- **Global endpoints:** STS, Sign-In and the Management Console.
+- **Global endpoints:** STS, Sign-In and the Management Console, each with the regions that serve it (ADR-0006).
 - **Single-region services:** the whitepaper's list (for example billing and Cost Explorer, Marketplace catalog APIs).
+
+Operations that no cited fact covers are unclassified. `kb/aws/service-authorization.json`, condensed from AWS's service reference, adds data-plane markings and IAM actions (ADR-0006).
 
 The knowledge base is versioned and dated, ships with a test that every entry has a source, and is the part contributors are invited to extend.
 
@@ -205,6 +207,7 @@ stranded/
     report/                # text, JSON, SARIF, Markdown, Mermaid
   kb/aws/                  # knowledge base YAML with citations
   tools/smithygen/         # SDK operation map generator
+  tools/sargen/            # condenses the AWS service reference
   demo/terraform/broken/  demo/terraform/fixed/  demo/app/
   action/                  # GitHub Action
   docs/                    # documentation website source

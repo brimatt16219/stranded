@@ -1,0 +1,24 @@
+facts:
+  - id: ec2-launch-capacity
+    kind: capacity
+    services: [EC2]
+    operations: [RunInstances]
+    interpreted: true
+    summary: Launching instances during recovery depends on the EC2 control plane. Pre-provisioned instances do not.
+    sources: [planes, static-stability]
+  - id: autoscaling-capacity
+    kind: capacity
+    services: [Auto Scaling]
+    operations: [CreateAutoScalingGroup, SetDesiredCapacity, UpdateAutoScalingGroup]
+    when: increases-capacity
+    interpreted: true
+    summary: Auto Scaling depends on the EC2 control plane to launch instances, so raising capacity during recovery does too.
+    sources: [static-stability]
+  - id: ecs-capacity
+    kind: capacity
+    services: [ECS]
+    operations: [CreateService, UpdateService]
+    when: increases-capacity
+    interpreted: true
+    summary: Creating or updating a resource such as an ECS service is a control plane action, so raising its task count during recovery depends on the control plane. Static stability calls for pre-provisioned capacity.
+    sources: [planes, static-stability]

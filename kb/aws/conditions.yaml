@@ -1,0 +1,22 @@
+# A fact with "when" applies only if the condition holds. Analyzers decide that
+# from the resource or the call. A condition nobody can decide stays visible as
+# "may apply", and is never assumed to be false.
+conditions:
+  - id: waf-scope-cloudfront
+    description: The AWS WAF call uses the scope CLOUDFRONT.
+  - id: acm-for-cloudfront
+    description: The ACM certificate is for a CloudFront distribution.
+  - id: lambda-at-edge
+    description: The Lambda function is deployed as Lambda@Edge.
+  - id: api-gateway-edge-optimized
+    description: The API Gateway endpoint type is edge-optimized.
+  - id: ec2-public-ip
+    description: The EC2 instance is launched with a public IP address.
+  - id: ecs-dns-service-discovery
+    description: The ECS service uses DNS-based service discovery.
+  - id: creates-updates-deletes
+    description: The operation creates, updates or deletes a resource of the service.
+  - id: route53-accelerated-recovery
+    description: The public hosted zone has accelerated recovery enabled.
+  - id: increases-capacity
+    description: The call raises the running capacity, for example from zero.

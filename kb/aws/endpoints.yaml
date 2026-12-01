@@ -1,0 +1,25 @@
+facts:
+  - id: sts-global-endpoint
+    kind: global-endpoint
+    services: [STS]
+    host: sts.amazonaws.com
+    regional_host: "sts.{region}.amazonaws.com"
+    regions: [us-east-1]
+    summary: The global STS endpoint is hosted in us-east-1. Since April 2025, requests from a VPC that uses the Route 53 Resolver, in regions enabled by default, are served in the same region. AWS still recommends regional endpoints.
+    sources: [endpoint-practices, sts-endpoints]
+  - id: signin-global-endpoint
+    kind: global-endpoint
+    services: [Signin]
+    host: signin.aws.amazon.com
+    regional_host: "{region}.signin.aws.amazon.com"
+    regions: [us-east-1]
+    summary: The global Sign-In endpoint is hosted in us-east-1.
+    sources: [endpoint-practices, global-services]
+  - id: console-global-endpoint
+    kind: global-endpoint
+    unmodeled: [AWS Management Console]
+    host: console.aws.amazon.com
+    regional_host: "{region}.console.aws.amazon.com"
+    regions: [ap-southeast-2, eu-north-1, us-east-2]
+    summary: The global console endpoint is served from three regions. A regional console address controls which region is used.
+    sources: [endpoint-practices]

@@ -1,0 +1,65 @@
+# Every fact cites at least one of these. "retrieved" is the day the page was
+# read for this knowledge base. "published" is the date AWS gives, if any.
+sources:
+  - id: global-services
+    title: "AWS Fault Isolation Boundaries: Global services"
+    url: https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html
+    published: 2026-10-29
+    retrieved: 2026-11-30
+  - id: partitional-practices
+    title: "AWS Fault Isolation Boundaries: Partitional services best practices"
+    url: https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html
+    published: 2026-10-29
+    retrieved: 2026-11-30
+  - id: scoped-practices
+    title: "AWS Fault Isolation Boundaries: Globally scoped operations best practices"
+    url: https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/globally-scoped-operations-best-practices.html
+    published: 2026-10-29
+    retrieved: 2026-11-30
+  - id: endpoint-practices
+    title: "AWS Fault Isolation Boundaries: Global endpoint best practices"
+    url: https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-endpoint-best-practices.html
+    published: 2026-10-29
+    retrieved: 2026-11-30
+  - id: planes
+    title: "AWS Fault Isolation Boundaries: Control planes and data planes"
+    url: https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/control-planes-and-data-planes.html
+    published: 2026-10-29
+    retrieved: 2026-11-30
+  - id: static-stability
+    title: "AWS Fault Isolation Boundaries: Static stability"
+    url: https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html
+    published: 2026-10-29
+    retrieved: 2026-11-30
+  - id: accelerated-recovery
+    title: "Amazon Route 53: Enabling accelerated recovery for managing public DNS records"
+    url: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/accelerated-recovery.html
+    retrieved: 2026-11-30
+  - id: mrap-operations
+    title: "Amazon S3: Using Multi-Region Access Points with supported API operations"
+    url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/MrapOperations.html
+    retrieved: 2026-11-30
+  - id: arc-endpoints
+    title: "Amazon Application Recovery Controller (ARC) endpoints and quotas"
+    url: https://docs.aws.amazon.com/general/latest/gr/arc.html
+    retrieved: 2026-11-30
+  - id: region-switch-operations
+    title: "Amazon Application Recovery Controller (ARC): Region switch API operations"
+    url: https://docs.aws.amazon.com/r53recovery/latest/dg/actions.region-switch.html
+    retrieved: 2026-11-30
+  - id: waf-scope
+    title: "AWS WAF API Reference: CreateWebACL"
+    url: https://docs.aws.amazon.com/waf/latest/APIReference/API_CreateWebACL.html
+    retrieved: 2026-11-30
+  - id: sts-endpoints
+    title: "AWS Security Token Service endpoints and quotas"
+    url: https://docs.aws.amazon.com/general/latest/gr/sts.html
+    retrieved: 2026-11-30
+  - id: healthscribe
+    title: "Amazon Transcribe: AWS HealthScribe"
+    url: https://docs.aws.amazon.com/transcribe/latest/dg/health-scribe.html
+    retrieved: 2026-11-30
+  - id: service-reference
+    title: "Simplified AWS service information for programmatic access"
+    url: https://docs.aws.amazon.com/service-authorization/latest/reference/service-reference.html
+    retrieved: 2026-11-30

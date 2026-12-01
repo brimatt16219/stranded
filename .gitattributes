@@ -2,6 +2,7 @@
 * text=auto eol=lf
 
 internal/opmap/operations.json linguist-generated
+kb/aws/service-authorization.json linguist-generated
 
 *.png binary
 *.ico binary
