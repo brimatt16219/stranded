@@ -1,0 +1,38 @@
+# Build output
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Docs site
+/docs/_site/
+/docs/obj/
+node_modules/
+
+# Terraform working files. State and plans can contain secrets.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+
+# Local drill state and reports
+.ssc/
+
+# Credentials must never be committed
+.env
+.env.*
+*.pem
+*.key
+.aws/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Per-user Claude Code settings
+.claude/settings.local.json
