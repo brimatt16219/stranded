@@ -15,3 +15,4 @@ Each record explains one decision that the spec left open, or one deviation from
 | [0009](0009-terraform-analysis.md) | How Terraform is read |
 | [0010](0010-commits-and-pushes.md) | The build session commits and pushes main |
 | [0011](0011-templates-and-definitions.md) | How CloudFormation, CDK and definitions are read |
+| [0012](0012-code-analysis.md) | How source code is analyzed |

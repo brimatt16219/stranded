@@ -1,0 +1,5 @@
+Auto Scaling/SetDesiredCapacity Failover.java:30 likely desired_capacity=4
+Route 53/ChangeResourceRecordSets Failover.java:28 certain region=us-east-1
+Route 53/ListHostedZones Failover.java:31 certain region=us-east-1
+S3/CreateBucket Failover.java:32 likely
+STS/GetCallerIdentity Failover.java:29 certain global

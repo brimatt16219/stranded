@@ -77,3 +77,8 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 - Readers in `internal/analyze/cfn` and `internal/analyze/definitions`, pipeline in `internal/scan`. Decisions are in ADR-0011.
 - From here on the build session commits and pushes (ADR-0010).
 - The lint configuration no longer runs perfsprint, prealloc and unparam, and allows explicitly discarded results.
+
+### 9 and 10. Code analyzers
+
+- Engine and four front-ends in `internal/analyze/code`. Decisions are in ADR-0012.
+- Expected calls are golden files in `testdata`, reviewed by hand.

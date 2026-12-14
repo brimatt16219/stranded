@@ -1,0 +1,10 @@
+Auto Scaling/SetDesiredCapacity app.py:22 likely desired_capacity=4
+CloudWatch/PutMetricData app.py:24 certain region=us-west-2
+DynamoDB/PutItem app.py:23 likely
+Route 53/ChangeResourceRecordSets app.py:20 certain region=us-east-1
+Route 53/ListHostedZones app.py:26 certain region=us-east-1
+S3/CreateBucket app.py:29 certain bucket=payments-failover
+STS/GetCallerIdentity app.py:21 certain global
+unresolved :25 a method of the route53 client is chosen with getattr
+unresolved :28 a waiter of the route53 client polls an operation that is not analyzed
+unresolved :30 not_an_operation is not a known operation of Route 53

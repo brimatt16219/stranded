@@ -122,3 +122,29 @@ func TestUnknownDefinition(t *testing.T) {
 		}
 	}
 }
+
+func TestCode(t *testing.T) {
+	file := repo(t, `operating_regions: [us-east-1]
+inputs: {code: ["."]}
+recovery_paths:
+  - name: p
+    runs: [{lambda: f, code: python}, {lambda: nocode}]
+`, "../analyze/code/testdata")
+	r, err := Run(Options{ConfigFile: file})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := edges(r.Graph, "lambda:f"); !slices.Contains(got, "calls operation:Route 53/ChangeResourceRecordSets") {
+		t.Errorf("function = %q", got)
+	}
+	if !slices.ContainsFunc(r.Warnings, func(w string) bool { return strings.Contains(w, `"nocode"`) }) {
+		t.Errorf("warnings = %q", r.Warnings)
+	}
+	// Tagged files outside the code of any path are undeclared.
+	for file, declared := range map[string]string{"go/main.go": "false", "typescript/handler.ts": "false", "java/Failover.java": "false"} {
+		n, ok := r.Graph.Node(graph.ResourceID("file:" + file))
+		if !ok || n.Properties["declared"] != declared {
+			t.Errorf("%s = %+v", file, n)
+		}
+	}
+}

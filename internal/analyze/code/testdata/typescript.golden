@@ -1,0 +1,9 @@
+Auto Scaling/SetDesiredCapacity handler.ts:23 likely desired_capacity=4
+Auto Scaling/SetDesiredCapacity handler.ts:24 likely desired_capacity=0
+DynamoDB/PutItem handler.ts:25 certain region=us-west-2
+Route 53/ChangeResourceRecordSets handler.ts:19 certain region=us-east-1
+Route 53/ListHostedZones handler.ts:22 certain region=us-east-1
+S3/CreateBucket handler.ts:28 certain region=eu-west-1
+STS/GetCallerIdentity handler.ts:20 certain global
+unresolved :26 the command sent to the route-53 client is not known here
+unresolved :29 a method of the S3 client is chosen by a computed name

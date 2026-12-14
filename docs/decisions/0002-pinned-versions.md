@@ -47,4 +47,4 @@ Floating versions were rejected because results must be reproducible.
 
 ## Consequences
 
-The official tree-sitter bindings use cgo, so building `ssc` needs a C compiler. The module proxy's `@latest` endpoint reports go-tree-sitter v0.24.0 while its version list includes v0.25.0. Section 9 must confirm that v0.25.0 builds and loads all four grammars. If a pin changes, this record changes in the same commit.
+The official tree-sitter bindings use cgo, so building `ssc` needs a C compiler. The build machine uses Zig 0.17.1 as `CC`, and CI uses the compiler of the runner. On 2026-12-14 v0.25.0 of the bindings built and loaded all four grammars. The module proxy's `@latest` endpoint reports go-tree-sitter v0.24.0 while its version list includes v0.25.0. Section 9 must confirm that v0.25.0 builds and loads all four grammars. If a pin changes, this record changes in the same commit.

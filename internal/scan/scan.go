@@ -5,9 +5,13 @@ package scan
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"os"
+	"slices"
+	"strconv"
 
 	"github.com/brimatt16219/stranded/internal/analyze/cfn"
+	"github.com/brimatt16219/stranded/internal/analyze/code"
 	"github.com/brimatt16219/stranded/internal/analyze/definitions"
 	"github.com/brimatt16219/stranded/internal/analyze/terraform"
 	"github.com/brimatt16219/stranded/internal/config"
@@ -207,5 +211,53 @@ func (s *scanner) link(m *infra.Model) {
 
 // sources analyzes the code, workflows and scripts that paths run.
 func (s *scanner) sources() error {
+	fsys := s.root.FS()
+	a := &code.Analyzer{Builder: s.builder, Operations: s.operations}
+	declared := map[string]bool{}
+	for i := range s.config.RecoveryPaths {
+		for j := range s.config.RecoveryPaths[i].Runs {
+			run := &s.config.RecoveryPaths[i].Runs[j]
+			kind, target := run.Target()
+			compute := graph.ComputeID(string(kind), target)
+			switch {
+			case kind == config.Lambda && run.Code != "":
+				tree, err := code.ParseTree(fsys, run.Code)
+				if err != nil {
+					return err
+				}
+				s.warnings = append(s.warnings, tree.Warnings...)
+				s.builder.Compute(string(kind), target)
+				for _, dir := range slices.Sorted(maps.Keys(tree.Dirs)) {
+					a.Files(compute, tree.Dirs[dir])
+					for _, f := range tree.Dirs[dir] {
+						declared[f.Path] = true
+					}
+				}
+			case kind == config.Lambda:
+				s.warnings = append(s.warnings, fmt.Sprintf("lambda %q has no code directory in the configuration, so its calls were not analyzed", target))
+			}
+		}
+	}
+	return s.tagged(declared)
+}
+
+// tagged adds the source files that carry the recovery tag, so that rules can
+// tell whether a path declares them.
+func (s *scanner) tagged(declared map[string]bool) error {
+	for _, dir := range s.config.Inputs.Code {
+		tree, err := code.ParseTree(s.root.FS(), dir)
+		if err != nil {
+			return err
+		}
+		s.warnings = append(s.warnings, tree.Warnings...)
+		for _, files := range tree.Dirs {
+			for _, f := range files {
+				if f.Tagged {
+					s.builder.Resource("file:"+f.Path, "source-file", graph.Site{File: f.Path}, nil,
+						map[string]string{"kind": "source-file", "recovery_tag": "true", "declared": strconv.FormatBool(declared[f.Path])})
+				}
+			}
+		}
+	}
 	return nil
 }

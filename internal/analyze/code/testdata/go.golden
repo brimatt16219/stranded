@@ -1,0 +1,8 @@
+Auto Scaling/SetDesiredCapacity main.go:38 certain desired_capacity=4
+Route 53/ChangeResourceRecordSets main.go:28 certain region=us-east-1
+Route 53/GetChange main.go:53 certain region=us-east-1
+Route 53/ListHostedZones main.go:40 certain region=us-east-1
+Route 53/ListHostedZones other.go:6 likely region=us-east-1
+S3/CreateBucket main.go:58 likely bucket=payments-failover
+S3/PutObject main.go:59 likely
+STS/GetCallerIdentity main.go:35 certain region=us-east-1 global

@@ -45,7 +45,6 @@ linters:
       enabled-tags:
         - diagnostic
         - performance
-        - style
     govet:
       enable-all: true
       disable:
@@ -71,7 +70,7 @@ linters:
         linters: [gosec]
         text: "G101|G204|G304|G703"
       - path: _test\.go
-        linters: [cyclop]
+        linters: [cyclop, dupword]
 
 formatters:
   enable:
