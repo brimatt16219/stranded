@@ -23,7 +23,7 @@ const minJustification = 20
 
 var (
 	namePattern    = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	builtInPattern = regexp.MustCompile(`^SSC0(0[1-9]|1[012])$`)
+	builtInPattern = regexp.MustCompile(`^SSC0(0[0-9]|1[012])$`)
 	customPattern  = regexp.MustCompile(`^[A-Z]{2,10}\d{3,5}$`)
 	modulePattern  = regexp.MustCompile(`^module\.[A-Za-z_][A-Za-z0-9_-]*(\.module\.[A-Za-z_][A-Za-z0-9_-]*)*$`)
 )
@@ -172,7 +172,7 @@ func (p *problems) rule(at, id string) {
 		return
 	}
 	if strings.HasPrefix(id, "SSC") || !customPattern.MatchString(id) {
-		p.addf("%s: %q is not a rule: use SSC001 to SSC012, or a custom rule ID such as ACME001", at, id)
+		p.addf("%s: %q is not a rule: use SSC000 to SSC012, or a custom rule ID such as ACME001", at, id)
 	}
 }
 

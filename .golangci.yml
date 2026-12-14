@@ -45,6 +45,9 @@ linters:
       enabled-tags:
         - diagnostic
         - performance
+      disabled-checks:
+        - rangeValCopy
+        - hugeParam
     govet:
       enable-all: true
       disable:

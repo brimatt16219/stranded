@@ -259,3 +259,32 @@ func (k *KB) SourcesOf(f *Fact) []Source {
 	}
 	return out
 }
+
+// Fact returns the fact with an ID.
+func (k *KB) Fact(id string) (*Fact, bool) {
+	for _, f := range k.Facts {
+		if f.ID == id {
+			return f, true
+		}
+	}
+	return nil, false
+}
+
+// Operations returns the operation map that the knowledge base was checked
+// against.
+func (k *KB) Operations() *opmap.Map { return k.operations }
+
+// PrimaryAction returns the IAM action that an operation is authorized by
+// first of all: the one with its own name, or else the first one listed.
+func (k *KB) PrimaryAction(service, operation string) (string, bool) {
+	actions, ok := k.Actions(service, operation)
+	if !ok || len(actions) == 0 {
+		return "", false
+	}
+	for _, a := range actions {
+		if _, name, _ := strings.Cut(a, ":"); name == operation {
+			return a, true
+		}
+	}
+	return actions[0], true
+}

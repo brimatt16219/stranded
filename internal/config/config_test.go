@@ -153,7 +153,6 @@ func TestParseRejects(t *testing.T) {
 		{"unclean path", replace("terraform: [infra]", "terraform: [./infra/]"), `as "infra"`},
 		{"duplicate path entry", replace("terraform: [infra]", "terraform: [infra, infra]"), "listed twice"},
 		{"rego path", replace("rego_dirs: [policies]", "rego_dirs: [../p]"), "inside the directory"},
-		{"rule zero", replace("{SSC004", "{SSC000"), "is not a rule"},
 		{"rule too high", replace("{SSC004", "{SSC013"), "is not a rule"},
 		{"rule in lower case", replace("{SSC004", "{ssc004"), "is not a rule"},
 		{"rule turned off", replace("SSC004: error", "SSC004: off"), "unknown severity"},

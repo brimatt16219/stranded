@@ -123,6 +123,8 @@ The knowledge base is versioned and dated, ships with a test that every entry ha
 | SSC011 | Undeclared recovery code | Info | Code tagged as recovery-related is not part of any declared recovery path | Declare it or remove the tag |
 | SSC012 | Unverified path | Info | A recovery path has no passing blackout drill in the last 90 days | Run `ssc drill` |
 
+Calls that analysis could not resolve are reported as SSC000 at severity info, and undecided conditions as "may apply" at severity info (ADR-0014).
+
 Each finding includes the path, the call site (file and line, or resource address), the plane and its location, the AWS source that supports the rule, and the fix. Users can suppress a finding only with a written justification, which appears in the report.
 
 ## 4. Analyzers

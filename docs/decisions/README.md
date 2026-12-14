@@ -17,3 +17,4 @@ Each record explains one decision that the spec left open, or one deviation from
 | [0011](0011-templates-and-definitions.md) | How CloudFormation, CDK and definitions are read |
 | [0012](0012-code-analysis.md) | How source code is analyzed |
 | [0013](0013-scripts-and-workflows.md) | How scripts and workflows are read |
+| [0014](0014-rules.md) | How the rules decide |

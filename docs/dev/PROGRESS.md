@@ -86,3 +86,7 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 ### 11. Scripts and workflows
 
 - `internal/analyze/scripts` and `internal/analyze/ci`, wired into `internal/scan`. Decisions are in ADR-0013.
+
+### 12. Rules
+
+- Catalog and rules in `internal/rules`. Decisions are in ADR-0014.
