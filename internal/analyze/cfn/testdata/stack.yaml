@@ -1,0 +1,146 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Standby:
+    Type: String
+    Default: us-west-2
+Resources:
+  Payments:
+    Type: AWS::DynamoDB::GlobalTable
+    Properties:
+      TableName: payments
+      Replicas:
+        - Region: !Ref AWS::Region
+        - Region: !Ref Standby
+  Ledger:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: ledger
+  ApiSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: api
+      ReplicaRegions:
+        - Region: us-west-2
+  Key:
+    Type: AWS::KMS::Key
+    Properties:
+      MultiRegion: false
+  Artifacts:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: artifacts
+      ReplicationConfiguration:
+        Role: !GetAtt FailoverRole.Arn
+        Rules:
+          - Status: Enabled
+            Destination:
+              Bucket: arn:aws:s3:::artifacts-west
+  Images:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: pay/api
+  Registry:
+    Type: AWS::ECR::ReplicationConfiguration
+    Properties:
+      ReplicationConfiguration:
+        Rules:
+          - Destinations:
+              - Region: us-west-2
+                RegistryId: "123456789012"
+            RepositoryFilters:
+              - Filter: pay/
+                FilterType: PREFIX_MATCH
+  FailoverRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: failover
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: inline
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt Payments.Arn
+  Extra:
+    Type: AWS::IAM::Policy
+    Properties:
+      Roles: [!Ref FailoverRole]
+      PolicyDocument:
+        Statement:
+          Effect: Allow
+          Action: [secretsmanager:GetSecretValue]
+          Resource: !Ref ApiSecret
+  Failover:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: failover-orchestrator
+      Runtime: python3.13
+      Handler: app.handler
+      Role: !GetAtt FailoverRole.Arn
+      Code:
+        S3Bucket: !Ref Artifacts
+        S3Key: app.zip
+      Environment:
+        Variables:
+          TABLE: !Ref Payments
+          PASSWORD: not-a-real-password
+      Tags:
+        - Key: ssc:recovery
+          Value: "true"
+  Drain:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: drain-and-promote
+      RoleArn: !GetAtt FailoverRole.Arn
+      DefinitionString: !Sub |
+        {
+          "StartAt": "Flip",
+          "States": {
+            "Flip": {"Type": "Task", "Resource": "arn:aws:states:::aws-sdk:route53recoverycluster:updateRoutingControlState", "Next": "Dns"},
+            "Dns": {"Type": "Task", "Resource": "arn:aws:states:::aws-sdk:route53:changeResourceRecordSets", "Next": "Both"},
+            "Both": {"Type": "Parallel", "Next": "Each", "Branches": [
+              {"StartAt": "Call", "States": {"Call": {"Type": "Task", "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken", "Parameters": {"FunctionName": "${Failover.Arn}"}, "End": true}}},
+              {"StartAt": "Tell", "States": {"Tell": {"Type": "Task", "Resource": "arn:aws:states:::sns:publish", "End": true}}}
+            ]},
+            "Each": {"Type": "Map", "Next": "Old", "ItemProcessor": {"StartAt": "Put", "States": {"Put": {"Type": "Task", "Resource": "arn:aws:states:::dynamodb:putItem", "End": true}}}},
+            "Old": {"Type": "Task", "Resource": "${Failover.Arn}", "Next": "Odd"},
+            "Odd": {"Type": "Task", "Resource": "arn:aws:states:::aws-sdk:route53:noSuchThing", "Next": "Web"},
+            "Web": {"Type": "Task", "Resource": "arn:aws:states:::http:invoke", "End": true}
+          }
+        }
+  Runbook:
+    Type: AWS::SSM::Document
+    Properties:
+      Name: Failover
+      DocumentType: Automation
+      Content:
+        schemaVersion: "0.3"
+        mainSteps:
+          - name: scale
+            action: aws:executeAwsApi
+            inputs: {Service: autoscaling, Api: SetDesiredCapacity}
+          - name: script
+            action: aws:executeScript
+          - name: stack
+            action: aws:createStack
+  Record:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      Name: api.example.com
+      Type: A
+      Failover: PRIMARY
+      HealthCheckId: !Ref Check
+  Check:
+    Type: AWS::Route53::HealthCheck
+    Properties:
+      HealthCheckConfig:
+        Type: CLOUDWATCH_METRIC
+  Group:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      MinSize: "0"
+      DesiredCapacity: !Ref Standby
+  Custom:
+    Type: Custom::Thing

@@ -1,0 +1,211 @@
+// Package scan builds the dependency graph from everything a configuration
+// names. It reads local files only.
+package scan
+
+import (
+	"errors"
+	"fmt"
+	"os"
+
+	"github.com/brimatt16219/stranded/internal/analyze/cfn"
+	"github.com/brimatt16219/stranded/internal/analyze/definitions"
+	"github.com/brimatt16219/stranded/internal/analyze/terraform"
+	"github.com/brimatt16219/stranded/internal/config"
+	"github.com/brimatt16219/stranded/internal/graph"
+	"github.com/brimatt16219/stranded/internal/infra"
+	"github.com/brimatt16219/stranded/internal/kb"
+	"github.com/brimatt16219/stranded/internal/opmap"
+)
+
+// Options says what to scan.
+type Options struct {
+	ConfigFile string
+	// Plan is a Terraform plan in JSON form, or empty.
+	Plan string
+}
+
+// Result is a finished scan.
+type Result struct {
+	Config *config.Config
+	KB     *kb.KB
+	Graph  *graph.Graph
+	// Warnings lists what could not be analyzed.
+	Warnings []string
+}
+
+// inputError marks problems with the configuration or the files it names.
+type inputError struct{ err error }
+
+func (e *inputError) Error() string { return e.err.Error() }
+func (e *inputError) Unwrap() error { return e.err }
+
+// IsInput reports whether an error is about the input and not about ssc.
+func IsInput(err error) bool {
+	_, ok := errors.AsType[*inputError](err)
+	return ok
+}
+
+func input(err error) error {
+	if err == nil {
+		return nil
+	}
+	return &inputError{err}
+}
+
+// Run scans.
+func Run(opts Options) (res *Result, err error) {
+	c, err := config.Load(opts.ConfigFile)
+	if err != nil {
+		return nil, input(err)
+	}
+	k, err := kb.Load()
+	if err != nil {
+		return nil, err
+	}
+	if err := c.CheckKB(k.Version); err != nil {
+		return nil, input(err)
+	}
+	operations, err := opmap.Load()
+	if err != nil {
+		return nil, err
+	}
+	root, err := os.OpenRoot(c.Dir)
+	if err != nil {
+		return nil, input(err)
+	}
+	defer func() { err = errors.Join(err, root.Close()) }()
+
+	s := &scanner{config: c, kb: k, operations: operations, root: root, builder: graph.NewBuilder(k, operations)}
+	s.builder.Config(c)
+	m, err := s.infrastructure(opts.Plan)
+	if err != nil {
+		return nil, input(err)
+	}
+	s.warnings = append(s.warnings, m.Warnings...)
+	s.link(m)
+	if err := s.sources(); err != nil {
+		return nil, input(err)
+	}
+	g, err := s.builder.Build()
+	if err != nil {
+		return nil, err
+	}
+	return &Result{Config: c, KB: k, Graph: g, Warnings: s.warnings}, nil
+}
+
+type scanner struct {
+	config     *config.Config
+	kb         *kb.KB
+	operations *opmap.Map
+	root       *os.Root
+	builder    *graph.Builder
+	warnings   []string
+}
+
+// infrastructure reads every infrastructure input into one model.
+func (s *scanner) infrastructure(plan string) (*infra.Model, error) {
+	all := &infra.Model{}
+	seen := map[string]string{}
+	add := func(m *infra.Model, from string) error {
+		for _, w := range m.Warnings {
+			all.Warn(w)
+		}
+		for _, r := range m.Resources {
+			if other, taken := seen[r.Address]; taken {
+				return fmt.Errorf("%s is declared in both %s and %s: analyze one at a time or use a plan", r.Address, other, from)
+			}
+			seen[r.Address] = from
+			all.Resources = append(all.Resources, r)
+		}
+		return nil
+	}
+	fsys := s.root.FS()
+	if plan != "" {
+		// A plan has the values. HCL adds places, and the references through
+		// locals that plans leave out.
+		m, err := terraform.LoadPlan(plan)
+		if err != nil {
+			return nil, err
+		}
+		for _, dir := range s.config.Inputs.Terraform {
+			h, err := terraform.LoadHCL(fsys, dir)
+			if err != nil {
+				return nil, err
+			}
+			m.Merge(h)
+		}
+		if err := add(m, plan); err != nil {
+			return nil, err
+		}
+	} else {
+		for _, dir := range s.config.Inputs.Terraform {
+			m, err := terraform.LoadHCL(fsys, dir)
+			if err != nil {
+				return nil, err
+			}
+			if err := add(m, dir); err != nil {
+				return nil, err
+			}
+		}
+	}
+	for _, name := range s.config.Inputs.CloudFormation {
+		m, err := cfn.Load(fsys, name)
+		if err != nil {
+			return nil, err
+		}
+		if err := add(m, name); err != nil {
+			return nil, err
+		}
+	}
+	for _, dir := range s.config.Inputs.CDK {
+		m, err := cfn.LoadCDK(fsys, dir)
+		if err != nil {
+			return nil, err
+		}
+		if err := add(m, dir); err != nil {
+			return nil, err
+		}
+	}
+	return all, nil
+}
+
+// link connects the model to the graph and reads the definitions of the
+// state machines and runbooks that paths run.
+func (s *scanner) link(m *infra.Model) {
+	linked := infra.Link(s.builder, s.config, m)
+	s.warnings = append(s.warnings, linked.Warnings...)
+	computeOf := map[string]string{}
+	for compute, resources := range linked.Runs {
+		for _, r := range resources {
+			computeOf[r.Address] = compute
+		}
+	}
+	a := &definitions.Analyzer{
+		Builder: s.builder, Operations: s.operations, Index: infra.NewIndex(m),
+		ComputeOf: func(r *infra.Resource) string {
+			if id, ok := computeOf[r.Address]; ok {
+				return id
+			}
+			name := r.Name
+			if name == "" {
+				name = r.Label
+			}
+			return s.builder.Compute(string(config.Lambda), name)
+		},
+	}
+	for compute, resources := range linked.Runs {
+		for _, r := range resources {
+			switch r.Kind { //nolint:exhaustive // Other kinds have no definition.
+			case infra.StateMachine:
+				a.StateMachine(compute, r)
+			case infra.Runbook:
+				a.Runbook(compute, r)
+			}
+		}
+	}
+}
+
+// sources analyzes the code, workflows and scripts that paths run.
+func (s *scanner) sources() error {
+	return nil
+}

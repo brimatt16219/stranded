@@ -23,7 +23,7 @@ const (
 func unsafe(name string, data []byte) string {
 	if !strings.HasSuffix(name, ".json") {
 		// The parser finds the same errors again and reports them.
-		tokens, _ := hclsyntax.LexConfig(data, name, hcl.InitialPos) //nolint:errcheck // See above.
+		tokens, _ := hclsyntax.LexConfig(data, name, hcl.InitialPos)
 		c := &counter{}
 		c.count(tokens)
 		return c.problem()
@@ -38,7 +38,7 @@ func unsafe(name string, data []byte) string {
 	c := &counter{}
 	for _, text := range jsonString.FindAll(data, -1) {
 		if strings.Contains(string(text), "${") || strings.Contains(string(text), "%{") {
-			tokens, _ := hclsyntax.LexTemplate(text, name, hcl.InitialPos) //nolint:errcheck // The parser reports the errors.
+			tokens, _ := hclsyntax.LexTemplate(text, name, hcl.InitialPos)
 			c.count(tokens)
 		}
 	}

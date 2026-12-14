@@ -363,7 +363,7 @@ func (h *hclReader) call(m *module, b *hcl.Block, depth int) error {
 	attrs := h.attributes(b.Body)
 	var source string
 	if a := attrs["source"]; a != nil {
-		source, _ = goValue(evaluate(a.Expr, nil)).(string) //nolint:errcheck // An unusual source is reported below.
+		source, _ = goValue(evaluate(a.Expr, nil)).(string)
 	}
 	at := fmt.Sprintf("%s:%d", b.DefRange.Filename, b.DefRange.Start.Line)
 	if !strings.HasPrefix(source, "./") && !strings.HasPrefix(source, "../") {

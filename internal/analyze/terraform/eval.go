@@ -62,7 +62,7 @@ func hasLoop(e hcl.Expression) bool {
 	}
 	found := false
 	// The callback reports no diagnostics.
-	_ = hclsyntax.VisitAll(native, func(n hclsyntax.Node) hcl.Diagnostics { //nolint:errcheck // See above.
+	_ = hclsyntax.VisitAll(native, func(n hclsyntax.Node) hcl.Diagnostics {
 		switch n.(type) {
 		case *hclsyntax.ForExpr, *hclsyntax.SplatExpr:
 			found = true

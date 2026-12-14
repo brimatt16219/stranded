@@ -143,6 +143,25 @@ func (b *Builder) Call(from, service, operation string, call *Call) {
 	b.edge(&Edge{From: from, To: id, Kind: Calls, Call: &c})
 }
 
+// Action records something that compute does besides calling an API, such as
+// a deployment. Name says what, for example "terraform apply".
+func (b *Builder) Action(from, actionType, name string, site Site) {
+	id := b.node(&Node{ID: "action:" + actionType + ":" + name, Kind: ActionNode, Name: name, Type: actionType})
+	b.edge(&Edge{From: from, To: id, Kind: Calls, Call: &Call{Site: site, Confidence: Certain}})
+}
+
+// Role adds what is known about a role. The role must be assumed by something.
+func (b *Builder) Role(arn string, role *Role) {
+	id := RoleID(arn)
+	if n, ok := b.nodes[id]; ok {
+		copied := *n
+		copied.Role = role
+		b.nodes[id] = &copied
+		return
+	}
+	b.failf("role %q has permissions but nothing assumes it", arn)
+}
+
 // Unresolved records a call that an analyzer saw but could not identify, so
 // that it can be reported. Detail says what is missing.
 func (b *Builder) Unresolved(from string, site Site, detail string) {
@@ -185,7 +204,7 @@ func factIDs(facts []*kb.Fact) []string {
 var allowed = map[EdgeKind]struct{ from, to []NodeKind }{
 	Runs:    {[]NodeKind{PathNode}, []NodeKind{ComputeNode}},
 	Assumes: {[]NodeKind{PathNode, ComputeNode}, []NodeKind{RoleNode}},
-	Calls:   {[]NodeKind{ComputeNode}, []NodeKind{ComputeNode, OperationNode, UnresolvedNode}},
+	Calls:   {[]NodeKind{ComputeNode}, []NodeKind{ComputeNode, OperationNode, UnresolvedNode, ActionNode}},
 	Uses:    {[]NodeKind{PathNode, ComputeNode}, []NodeKind{ResourceNode}},
 }
 

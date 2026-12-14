@@ -391,7 +391,7 @@ func link(t *testing.T, m *infra.Model, text string) (g *graph.Graph, warnings [
 	}
 	b := graph.NewBuilder(k, operations)
 	b.Config(c)
-	warnings = infra.Link(b, c, m)
+	warnings = infra.Link(b, c, m).Warnings
 	g, err = b.Build()
 	if err != nil {
 		t.Fatal(err)

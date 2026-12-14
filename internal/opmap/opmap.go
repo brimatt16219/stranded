@@ -173,3 +173,43 @@ func Key(name string) string {
 		}
 	}, name)
 }
+
+// names maps names that tools use to SDK IDs, where the name is neither an
+// SDK ID nor a boto3 client name, or where several services share it.
+var names = map[string]string{
+	"states":               "SFN",
+	"events":               "EventBridge",
+	"monitoring":           "CloudWatch",
+	"logs":                 "CloudWatch Logs",
+	"elasticloadbalancing": "Elastic Load Balancing v2",
+	"s3api":                "S3",
+	"configservice":        "Config Service",
+	"deploy":               "CodeDeploy",
+	"cognito-idp":          "Cognito Identity Provider",
+	"email":                "SES",
+	"execute-api":          "API Gateway",
+	"tagging":              "Resource Groups Tagging API",
+}
+
+// Resolve finds a service by any name that tools use for it: a client name,
+// an AWS CLI command, an IAM prefix, a signing name or the first label of a
+// CloudTrail event source. It fails when the name fits several services.
+func (m *Map) Resolve(name string) (*Service, bool) {
+	name = strings.ToLower(strings.TrimSuffix(name, ".amazonaws.com"))
+	if id, ok := names[name]; ok {
+		return m.Service(id)
+	}
+	if s, ok := m.Service(name); ok {
+		return s, true
+	}
+	var found *Service
+	for _, s := range m.Services {
+		if s.SigningName == name || s.ARNNamespace == name || s.EndpointPrefix == name {
+			if found != nil && found != s {
+				return nil, false
+			}
+			found = s
+		}
+	}
+	return found, found != nil
+}

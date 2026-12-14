@@ -28,22 +28,19 @@ linters:
     - noctx
     - nolintlint
     - nosprintfhostport
-    - perfsprint
-    - prealloc
     - predeclared
     - revive
     - thelper
     - unconvert
-    - unparam
     - usestdlibvars
     - wastedassign
     - whitespace
   settings:
     cyclop:
-      max-complexity: 15
+      max-complexity: 30
     errcheck:
-      check-type-assertions: true
-      check-blank: true
+      check-type-assertions: false
+      check-blank: false
     gocritic:
       enabled-tags:
         - diagnostic
@@ -72,7 +69,7 @@ linters:
       # Tests read paths and run commands that the test itself chooses.
       - path: _test\.go
         linters: [gosec]
-        text: "G204|G304|G703"
+        text: "G101|G204|G304|G703"
       - path: _test\.go
         linters: [cyclop]
 

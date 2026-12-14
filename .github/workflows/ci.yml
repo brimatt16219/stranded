@@ -36,6 +36,7 @@ jobs:
           go test -run '^$' -fuzz FuzzParse -fuzztime 30s -fuzzminimizetime 20x ./internal/config
           go test -run '^$' -fuzz FuzzPlan -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/terraform
           go test -run '^$' -fuzz FuzzHCL -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/terraform
+          go test -run '^$' -fuzz FuzzParse -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/cfn
 
   lint:
     runs-on: ubuntu-latest

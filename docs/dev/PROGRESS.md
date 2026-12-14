@@ -13,12 +13,12 @@ Read this first when resuming. Sections are defined in [PLAN.md](PLAN.md).
 | 5. Configuration | Done |
 | 6. Dependency graph | Done |
 | 7. Terraform analyzers | Done |
-| 8. CloudFormation, CDK and Step Functions analyzers | Next |
-| 9 to 21 | Not started |
+| 8. CloudFormation, CDK and Step Functions analyzers | Done |
+| 9 to 21 | In progress, see the log |
 
 ## Build machine
 
-Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Installed for this build, outside the repository in `~/ssc-tools`: Go 1.27.4 and golangci-lint 2.15.0. Missing: a C compiler (needed by tree-sitter and the race detector), Docker (needed by LocalStack), Terraform, tflint.
+Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Installed for this build, outside the repository in `~/ssc-tools`: Go 1.27.4 and golangci-lint 2.15.0. Since 2026-12-14 also Zig 0.17.1 as the C compiler, Terraform 1.17.2 and tflint 0.66.0. `~/ssc-tools/env.sh` sets them up. Missing: Docker, so LocalStack runs in CI only.
 
 ## Open points for the owner
 
@@ -71,3 +71,9 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 - Measuring hostile input showed that the HCL parser overflows the stack, so limits are checked on tokens first.
 - For section 8: `infra.Resource.Definition` holds state machines and runbooks as text with placeholders. Reuse `infra.Link`.
 - For section 15: replace trust in the handwritten plan fixture with real plans.
+
+### 8. CloudFormation, CDK and Step Functions
+
+- Readers in `internal/analyze/cfn` and `internal/analyze/definitions`, pipeline in `internal/scan`. Decisions are in ADR-0011.
+- From here on the build session commits and pushes (ADR-0010).
+- The lint configuration no longer runs perfsprint, prealloc and unparam, and allows explicitly discarded results.

@@ -203,6 +203,8 @@ stranded/
     opmap/                 # generated SDK operation map
     graph/                 # dependency graph, exports
     infra/                 # model of cloud resources, linked to the graph
+    scan/                  # builds the graph from all inputs
+    analyze/definitions/   # state machines and runbooks
     analyze/terraform/  analyze/cfn/  analyze/code/  analyze/ci/  analyze/scripts/  analyze/cloudtrail/
     rules/                 # SSC001 to SSC012, Rego engine
     drill/                 # blackout policies, triggers, observers, cleanup
@@ -294,7 +296,7 @@ In CI, the broken variant must produce exactly the expected findings, the fixed 
 2. **No real AWS spending by the build session.** All automated tests use fixtures and LocalStack. Real-account tests are owner-run and opt-in.
 3. **Read-only by default.** `ssc scan`, `graph`, `explain`, `kb` and `cloudtrail` never modify cloud resources; only `drill` makes changes, and only the ones documented in section 5.
 4. **Every knowledge-base fact is cited** to an AWS source with a retrieval date. No unsourced claims about where a control plane lives.
-5. **No git remote operations and no publishing.** Do not push, tag, release, publish the Action to the Marketplace, or enable GitHub Pages.
+5. **No publishing.** Do not tag, release, publish the Action to the Marketplace, or enable GitHub Pages. Since 2026-12-14 the build session may push `main`, by the owner's decision (ADR-0010).
 6. **No credentials in the repo or logs.** Use the standard AWS credential chain; never print secrets.
 7. **Employer separation.** Public sources only; the demo is a fictional company.
 8. **Spec is the source of truth.** Deviations get an ADR and a matching edit to `spec/SPEC.md`.

@@ -92,6 +92,8 @@ func shape(n *Node) (left, right string) {
 		return "[[", "]]"
 	case ResourceNode:
 		return "[(", ")]"
+	case ActionNode:
+		return "[/", "/]"
 	case ComputeNode, UnresolvedNode:
 	}
 	return "[", "]"
@@ -112,7 +114,7 @@ func class(n *Node) string {
 		case kb.Unclassified:
 			return "unknown"
 		}
-	case ComputeNode, RoleNode, ResourceNode:
+	case ComputeNode, RoleNode, ResourceNode, ActionNode:
 	}
 	return ""
 }
@@ -124,7 +126,7 @@ func label(n *Node) string {
 		lines = append(lines, "recovery path")
 	case RoleNode:
 		lines = append(lines, "role")
-	case ComputeNode, ResourceNode:
+	case ComputeNode, ResourceNode, ActionNode:
 		lines = append(lines, n.Type)
 	case OperationNode:
 		op := n.Operation

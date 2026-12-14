@@ -50,6 +50,13 @@ func (k Kind) always() bool {
 	return k == Record || k == HealthCheck || k == RoutingControl
 }
 
+// Regions that templates cannot name. A CloudFormation template does not say
+// where its stack is deployed, and a replication target can be outside it.
+const (
+	StackRegion = "stack-region"
+	OtherRegion = "another-region"
+)
+
 // Document is a policy or a definition.
 type Document struct {
 	// Address is the resource that holds the document.

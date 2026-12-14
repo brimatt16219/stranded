@@ -21,6 +21,9 @@ const (
 	OperationNode  NodeKind = "operation"
 	ResourceNode   NodeKind = "resource"
 	UnresolvedNode NodeKind = "unresolved"
+	// ActionNode is something that is not an API operation, such as running
+	// "terraform apply". Its type says what kind of action it is.
+	ActionNode NodeKind = "action"
 )
 
 // EdgeKind says how two nodes relate.
@@ -88,9 +91,25 @@ type Node struct {
 	Regions []string `json:"regions,omitempty"`
 	// Properties holds facts about a resource, as its analyzer found them.
 	Properties map[string]string `json:"properties,omitempty"`
+	// Role is set on role nodes whose policies were found.
+	Role *Role `json:"role,omitempty"`
 	// Operation is set on operation nodes only.
 	Operation *Operation `json:"operation,omitempty"`
 }
+
+// Role is what is known about the permissions of a role.
+type Role struct {
+	// Allow and Deny hold action patterns such as "s3:Get*".
+	Allow []string `json:"allow"`
+	Deny  []string `json:"deny"`
+	// Managed lists attached policies whose content is not known.
+	Managed []string `json:"managed"`
+	// Complete is false if some policy could not be read.
+	Complete bool `json:"complete"`
+}
+
+// DeployAction is the type of action nodes that deploy infrastructure.
+const DeployAction = "deploy"
 
 // Operation is an AWS API operation and what the knowledge base says about it.
 type Operation struct {

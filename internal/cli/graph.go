@@ -9,12 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/brimatt16219/stranded/internal/analyze/terraform"
 	"github.com/brimatt16219/stranded/internal/config"
-	"github.com/brimatt16219/stranded/internal/graph"
-	"github.com/brimatt16219/stranded/internal/infra"
-	"github.com/brimatt16219/stranded/internal/kb"
-	"github.com/brimatt16219/stranded/internal/opmap"
+	"github.com/brimatt16219/stranded/internal/scan"
 )
 
 func newGraphCommand() *cobra.Command {
@@ -36,10 +32,11 @@ func newGraphCommand() *cobra.Command {
 			if format != "mermaid" && format != "json" {
 				return &ExitError{Code: ExitUsage, Err: fmt.Errorf("unknown format %q: use mermaid or json", format)}
 			}
-			g, err := buildGraph(cmd.ErrOrStderr(), configFile, plan)
+			r, err := buildGraph(cmd.ErrOrStderr(), configFile, plan)
 			if err != nil {
 				return err
 			}
+			g := r.Graph
 			write := g.WriteMermaid
 			if format == "json" {
 				write = g.WriteJSON
@@ -57,92 +54,21 @@ func newGraphCommand() *cobra.Command {
 	return cmd
 }
 
-// buildGraph loads the configuration and what it names, and builds the graph.
-// It reports gaps on stderr.
-func buildGraph(stderr io.Writer, configFile, plan string) (*graph.Graph, error) {
-	c, err := config.Load(configFile)
+// buildGraph scans what the configuration names. It reports gaps on stderr.
+func buildGraph(stderr io.Writer, configFile, plan string) (*scan.Result, error) {
+	r, err := scan.Run(scan.Options{ConfigFile: configFile, Plan: plan})
 	if err != nil {
-		return nil, &ExitError{Code: ExitConfig, Err: err}
-	}
-	k, err := kb.Load()
-	if err != nil {
-		return nil, err
-	}
-	if err := c.CheckKB(k.Version); err != nil {
-		return nil, &ExitError{Code: ExitConfig, Err: err}
-	}
-	operations, err := opmap.Load()
-	if err != nil {
-		return nil, err
-	}
-	b := graph.NewBuilder(k, operations)
-	b.Config(c)
-	m, err := loadTerraform(c, plan)
-	if err != nil {
-		return nil, &ExitError{Code: ExitConfig, Err: err}
-	}
-	if m != nil {
-		for _, w := range append(m.Warnings, infra.Link(b, c, m)...) {
-			if _, err := fmt.Fprintln(stderr, "warning:", w); err != nil {
-				return nil, err
-			}
+		if scan.IsInput(err) {
+			return nil, &ExitError{Code: ExitConfig, Err: err}
 		}
+		return nil, err
 	}
-	return b.Build()
-}
-
-// loadTerraform reads the plan, if there is one, and the HCL directories of
-// the configuration. A plan has the values, and HCL adds places and the
-// references through locals that plans leave out.
-func loadTerraform(c *config.Config, plan string) (m *infra.Model, err error) {
-	if plan != "" {
-		if m, err = terraform.LoadPlan(plan); err != nil {
+	for _, w := range r.Warnings {
+		if _, err := fmt.Fprintln(stderr, "warning:", w); err != nil {
 			return nil, err
 		}
 	}
-	if len(c.Inputs.Terraform) == 0 {
-		return m, nil
-	}
-	root, err := os.OpenRoot(c.Dir)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { err = errors.Join(err, root.Close()) }()
-	if m != nil {
-		for _, dir := range c.Inputs.Terraform {
-			h, err := terraform.LoadHCL(root.FS(), dir)
-			if err != nil {
-				return nil, err
-			}
-			m.Merge(h)
-		}
-		return m, nil
-	}
-	return hclOnly(root, c.Inputs.Terraform)
-}
-
-// hclOnly reads directories without a plan. Two of them cannot declare the same
-// address, because references to it would be ambiguous.
-func hclOnly(root *os.Root, dirs []string) (*infra.Model, error) {
-	all := &infra.Model{}
-	seen := map[string]string{}
-	for _, dir := range dirs {
-		h, err := terraform.LoadHCL(root.FS(), dir)
-		if err != nil {
-			return nil, err
-		}
-		for _, w := range h.Warnings {
-			all.Warn(w)
-		}
-		for _, r := range h.Resources {
-			if other, taken := seen[r.Address]; taken {
-				return nil, fmt.Errorf("%s is declared in both %s and %s: analyze one at a time or use a plan", r.Address, other, dir)
-			}
-			seen[r.Address] = dir
-			all.Resources = append(all.Resources, r)
-		}
-	}
-	return all, nil
+	return r, nil
 }
 
 // writeFile writes a file through a temporary one, so that a failure leaves

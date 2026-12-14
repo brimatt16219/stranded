@@ -89,11 +89,20 @@ func (x *Index) Reachable(start []*Resource) []*Resource {
 	return out
 }
 
+// Linked is what Link found.
+type Linked struct {
+	// Warnings name runs that the model does not contain.
+	Warnings []string
+	// Runs maps compute nodes to the resources that they stand for.
+	Runs map[string][]*Resource
+}
+
 // Link adds to the graph what the recovery paths of a configuration depend on.
-// It returns warnings about runs that the model does not contain.
-func Link(b *graph.Builder, c *config.Config, m *Model) []string {
-	l := &linker{builder: b, index: NewIndex(m), declared: map[string]bool{}, nodes: map[string]*Resource{}}
-	var warnings []string
+func Link(b *graph.Builder, c *config.Config, m *Model) *Linked {
+	l := &linker{builder: b, index: NewIndex(m), declared: map[string]bool{}, nodes: map[string]*Resource{}, out: &Linked{Runs: map[string][]*Resource{}}}
+	for i := range c.RecoveryPaths {
+		l.arns = append(l.arns, c.RecoveryPaths[i].Roles...)
+	}
 	for i := range c.RecoveryPaths {
 		p := &c.RecoveryPaths[i]
 		for j := range p.Runs {
@@ -102,7 +111,7 @@ func Link(b *graph.Builder, c *config.Config, m *Model) []string {
 				continue
 			}
 			if !l.run(kind, target) {
-				warnings = append(warnings, fmt.Sprintf("recovery path %s runs %s %q, which is not in the analyzed infrastructure", p.Name, kind, target))
+				l.out.Warnings = append(l.out.Warnings, fmt.Sprintf("recovery path %s runs %s %q, which is not in the analyzed infrastructure", p.Name, kind, target))
 			}
 		}
 	}
@@ -110,11 +119,15 @@ func Link(b *graph.Builder, c *config.Config, m *Model) []string {
 		if r.Recovery || r.Kind.always() {
 			l.nodes[r.Address] = r
 		}
+		// Roles that paths declare get their permissions too.
+		if r.Kind == Role && slices.Contains(l.arns, l.roleName(r)) {
+			b.Role(l.roleName(r), Permissions(r))
+		}
 	}
 	for _, address := range slices.Sorted(maps.Keys(l.nodes)) {
 		add(b, l.nodes[address], l.declared[address])
 	}
-	return warnings
+	return l.out
 }
 
 type linker struct {
@@ -122,6 +135,8 @@ type linker struct {
 	index    *Index
 	declared map[string]bool
 	nodes    map[string]*Resource
+	arns     []string
+	out      *Linked
 }
 
 // run links what one run depends on. It returns false if nothing matches.
@@ -131,6 +146,7 @@ func (l *linker) run(kind config.Kind, target string) bool {
 		return false
 	}
 	compute := l.builder.Compute(string(kind), target)
+	l.out.Runs[compute] = found
 	for _, r := range found {
 		l.declared[r.Address] = true
 	}
@@ -141,7 +157,8 @@ func (l *linker) run(kind config.Kind, target string) bool {
 	for _, r := range reached {
 		switch {
 		case r.Kind == Role && kind != config.Module:
-			l.builder.Assume(compute, roleName(r))
+			l.builder.Assume(compute, l.roleName(r))
+			l.builder.Role(l.roleName(r), Permissions(r))
 		case r.Kind.Replicable():
 			l.nodes[r.Address] = r
 			l.builder.Use(compute, graph.ResourceID(r.Address))
@@ -150,13 +167,29 @@ func (l *linker) run(kind config.Kind, target string) bool {
 	return true
 }
 
-// roleName prefers the ARN, which configurations use. A role that does not
-// exist yet has none.
-func roleName(r *Resource) string {
+// roleName prefers the ARN, which configurations use. A role that is not
+// deployed yet has none, so a declared ARN that ends in its name is used.
+func (l *linker) roleName(r *Resource) string {
 	if r.ARN != "" {
 		return r.ARN
 	}
+	for _, arn := range l.arns {
+		if r.Name != "" && strings.HasSuffix(arn, "/"+r.Name) {
+			return arn
+		}
+	}
 	return r.Address
+}
+
+// Named returns the resources of a kind with a name or a label.
+func (x *Index) Named(kind Kind, name string) []*Resource {
+	var out []*Resource
+	for _, r := range x.model.Resources {
+		if r.Kind == kind && name != "" && (r.Name == name || r.Label == name) {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 func add(b *graph.Builder, r *Resource, declared bool) {
