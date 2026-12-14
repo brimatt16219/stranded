@@ -4,6 +4,8 @@
 *.exe
 *.test
 *.out
+# Test fixtures of synthesized CDK apps are kept.
+!**/testdata/**/cdk.out/
 coverage.*
 
 # Docs site

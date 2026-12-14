@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"time"
 
 	ts "github.com/tree-sitter/go-tree-sitter"
 	tsgo "github.com/tree-sitter/tree-sitter-go/bindings/go"
@@ -19,8 +20,8 @@ const Available = true
 
 // Limits on parsing one file.
 const (
-	maxNesting         = 1000
-	parseTimeoutMicros = 5_000_000
+	maxNesting   = 1000
+	parseTimeout = 5 * time.Second
 )
 
 // nesting returns an upper bound of how deeply brackets are nested. It counts
@@ -85,8 +86,13 @@ func parse(path, ext string, src []byte) (*File, error) {
 	if nesting(src) > maxNesting {
 		return nil, errors.New("brackets are nested too deeply")
 	}
-	parser.SetTimeoutMicros(parseTimeoutMicros) //nolint:staticcheck // The newer callback API needs more code for the same effect.
-	tree := parser.Parse(src, nil)
+	deadline := time.Now().Add(parseTimeout)
+	tree := parser.ParseWithOptions(func(offset int, _ ts.Point) []byte {
+		if offset >= len(src) {
+			return nil
+		}
+		return src[offset:]
+	}, nil, &ts.ParseOptions{ProgressCallback: func(ts.ParseState) bool { return time.Now().After(deadline) }})
 	if tree == nil {
 		return nil, errors.New("parsing took too long")
 	}

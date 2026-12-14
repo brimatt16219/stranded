@@ -11,7 +11,7 @@ The build prompt asks for current versions to be checked and pinned. The version
 
 | Component | Version | Source |
 | --- | --- | --- |
-| Go | 1.27.4 | go.dev/dl |
+| Go | 1.27.5 | go.dev/dl. Raised from 1.27.4 on 2026-12-14 for GO-2026-7038 in `encoding/json` |
 | `github.com/spf13/cobra` | v1.10.2 | module proxy |
 | `github.com/hashicorp/terraform-json` | v0.29.0 | module proxy |
 | `github.com/hashicorp/hcl/v2` | v2.25.0 | module proxy |
