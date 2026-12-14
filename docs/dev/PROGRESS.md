@@ -82,3 +82,7 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - Engine and four front-ends in `internal/analyze/code`. Decisions are in ADR-0012.
 - Expected calls are golden files in `testdata`, reviewed by hand.
+
+### 11. Scripts and workflows
+
+- `internal/analyze/scripts` and `internal/analyze/ci`, wired into `internal/scan`. Decisions are in ADR-0013.

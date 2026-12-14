@@ -1,0 +1,12 @@
+ECR/GetAuthorizationToken :24 likely region=us-west-2 hard-coded
+ECS/UpdateService :22 certain region=us-west-2 hard-coded
+ECS/UpdateService :23 likely region=us-west-2 hard-coded
+SNS/Publish :27 certain
+STS/AssumeRoleWithWebIdentity :13 likely region=us-west-2 hard-coded
+STS/GetCallerIdentity :37 certain region=us-east-1 hard-coded global
+action:deploy:aws-actions/amazon-ecs-deploy-task-definition :23 certain
+action:deploy:aws-actions/aws-cloudformation-github-deploy :25 certain
+action:deploy:terraform apply :21 certain
+assumes role:arn:aws:iam::123456789012:role/deployer
+unresolved :26 the action aws-actions/something-new is not analyzed
+unresolved :31 job other calls the workflow ./.github/workflows/shared.yml, which is not analyzed

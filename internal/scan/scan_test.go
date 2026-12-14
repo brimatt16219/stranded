@@ -148,3 +148,27 @@ recovery_paths:
 		}
 	}
 }
+
+func TestScriptsAndWorkflows(t *testing.T) {
+	file := repo(t, `operating_regions: [us-east-1]
+inputs: {code: ["."]}
+recovery_paths:
+  - name: p
+    runs: [{script: promote.sh}, {workflow: emergency-deploy.yml}]
+`, "../analyze/scripts/testdata", "../analyze/ci/testdata")
+	r, err := Run(Options{ConfigFile: file})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := edges(r.Graph, "script:promote.sh"); !slices.Contains(got, "calls operation:IAM/CreateRole") || !slices.Contains(got, "calls action:deploy:terraform apply") {
+		t.Errorf("script = %q", got)
+	}
+	if got := edges(r.Graph, "workflow:emergency-deploy.yml"); !slices.Contains(got, "assumes role:arn:aws:iam::123456789012:role/deployer") {
+		t.Errorf("workflow = %q", got)
+	}
+	for _, name := range []string{"promote.sh", "emergency-deploy.yml"} {
+		if n, ok := r.Graph.Node(graph.ResourceID("file:" + name)); !ok || n.Properties["declared"] != "true" {
+			t.Errorf("%s = %+v", name, n)
+		}
+	}
+}

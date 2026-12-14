@@ -5,14 +5,21 @@ package scan
 import (
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"maps"
 	"os"
+	"path"
+	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/brimatt16219/stranded/internal/analyze/cfn"
+	"github.com/brimatt16219/stranded/internal/analyze/ci"
 	"github.com/brimatt16219/stranded/internal/analyze/code"
 	"github.com/brimatt16219/stranded/internal/analyze/definitions"
+	"github.com/brimatt16219/stranded/internal/analyze/scripts"
 	"github.com/brimatt16219/stranded/internal/analyze/terraform"
 	"github.com/brimatt16219/stranded/internal/config"
 	"github.com/brimatt16219/stranded/internal/graph"
@@ -235,10 +242,31 @@ func (s *scanner) sources() error {
 				}
 			case kind == config.Lambda:
 				s.warnings = append(s.warnings, fmt.Sprintf("lambda %q has no code directory in the configuration, so its calls were not analyzed", target))
+			case kind == config.Script || kind == config.Workflow:
+				text, err := s.read(target)
+				if err != nil {
+					return err
+				}
+				declared[target] = true
+				if kind == config.Script {
+					(&scripts.Analyzer{Builder: s.builder, Operations: s.operations}).Script(compute, target, text, 1, scripts.Defaults{})
+				} else if err := (&ci.Analyzer{Builder: s.builder, Operations: s.operations}).Workflow(compute, target, text); err != nil {
+					return err
+				}
 			}
 		}
 	}
 	return s.tagged(declared)
+}
+
+// read returns a file of the repository, up to the size that scripts allow.
+func (s *scanner) read(name string) ([]byte, error) {
+	f, err := s.root.Open(filepath.FromSlash(name))
+	if err != nil {
+		return nil, err
+	}
+	data, err := io.ReadAll(io.LimitReader(f, scripts.MaxScript+1))
+	return data, errors.Join(err, f.Close())
 }
 
 // tagged adds the source files that carry the recovery tag, so that rules can
@@ -250,13 +278,40 @@ func (s *scanner) tagged(declared map[string]bool) error {
 			return err
 		}
 		s.warnings = append(s.warnings, tree.Warnings...)
+		var found []string
 		for _, files := range tree.Dirs {
 			for _, f := range files {
 				if f.Tagged {
-					s.builder.Resource("file:"+f.Path, "source-file", graph.Site{File: f.Path}, nil,
-						map[string]string{"kind": "source-file", "recovery_tag": "true", "declared": strconv.FormatBool(declared[f.Path])})
+					found = append(found, f.Path)
 				}
 			}
+		}
+		// Scripts and workflows carry the tag in a comment as well.
+		err = fs.WalkDir(s.root.FS(), dir, func(name string, entry fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			base := path.Base(name)
+			if entry.IsDir() && name != dir && (base == "node_modules" || base == "vendor" || (strings.HasPrefix(base, ".") && base != ".github")) {
+				return fs.SkipDir
+			}
+			if ext := path.Ext(name); entry.Type().IsRegular() && (ext == ".sh" || ext == ".yml" || ext == ".yaml") {
+				text, err := s.read(name)
+				if err != nil {
+					return err
+				}
+				if scripts.Tagged(text) {
+					found = append(found, name)
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		for _, name := range found {
+			s.builder.Resource("file:"+name, "source-file", graph.Site{File: name}, nil,
+				map[string]string{"kind": "source-file", "recovery_tag": "true", "declared": strconv.FormatBool(declared[name])})
 		}
 	}
 	return nil

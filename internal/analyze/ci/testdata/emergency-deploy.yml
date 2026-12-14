@@ -1,0 +1,37 @@
+# ssc:recovery
+name: emergency-deploy
+on: workflow_dispatch
+env:
+  AWS_REGION: us-east-1
+permissions:
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/deployer
+          aws-region: us-west-2
+      - uses: hashicorp/setup-terraform@v3
+      - name: Apply
+        run: |
+          terraform init
+          terraform apply -auto-approve -var "sha=${{ github.sha }}"
+      - run: aws ecs update-service --cluster c --service s --desired-count ${{ inputs.count }}
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+      - uses: aws-actions/amazon-ecr-login@v2
+      - uses: aws-actions/aws-cloudformation-github-deploy@v1
+      - uses: aws-actions/something-new@v1
+      - run: aws sns publish --topic-arn x --message done
+        env:
+          AWS_REGION: ${{ vars.REGION }}
+  other:
+    uses: ./.github/workflows/shared.yml
+  quiet:
+    runs-on: ubuntu-latest
+    env:
+      AWS_STS_REGIONAL_ENDPOINTS: legacy
+    steps:
+      - run: aws sts get-caller-identity

@@ -1,0 +1,18 @@
+Auto Scaling/SetDesiredCapacity :12 certain region=us-west-2 hard-coded desired_capacity=4
+CloudFormation/CreateChangeSet :16 certain region=us-east-1 hard-coded
+CloudFormation/ExecuteChangeSet :16 certain region=us-east-1 hard-coded
+DynamoDB/UpdateTable :15 certain
+IAM/CreateRole :8 certain region=us-east-1 hard-coded
+Route 53/ChangeResourceRecordSets :10 certain region=us-east-1 hard-coded
+Route53 Recovery Cluster/UpdateRoutingControlState :27 certain region=us-east-1 hard-coded
+S3/CreateBucket :13 certain region=us-east-1 hard-coded bucket=payments-failover
+S3/ListBuckets :14 certain region=us-east-1 hard-coded
+S3/PutObject :14 certain region=us-east-1 hard-coded
+STS/AssumeRole :20 certain region=us-east-1 hard-coded global
+STS/GetCallerIdentity :11 certain region=us-east-1 hard-coded global
+action:deploy:aws cloudformation deploy :16 certain
+action:deploy:terraform apply :17 certain
+unresolved :21 an aws command whose service or operation is only known when the script runs
+unresolved :22 aws ec2 wait polls an operation that is not analyzed
+unresolved :23 aws nosuch is not a known service
+unresolved :23 aws s3api no-such-op is not a known operation
