@@ -177,3 +177,51 @@ jobs:
       - name: Stop LocalStack
         if: always()
         run: docker compose down --volumes
+
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+      - name: Make a binary plan
+        working-directory: demo/terraform/fixed
+        run: |
+          terraform init -no-color -input=false
+          terraform plan -no-color -input=false -var mode=plan -out demo.tfplan
+      - name: Scan the fixed variant with the binary plan
+        id: fixed
+        uses: ./action
+        with:
+          config: demo/fixed.ssc.yaml
+          plan: demo/terraform/fixed/demo.tfplan
+          upload-sarif: "false"
+      - name: Scan the broken variant with a JSON plan
+        id: broken
+        continue-on-error: true
+        uses: ./action
+        with:
+          config: demo/broken.ssc.yaml
+          plan: demo/plans/broken.json
+          fail-on: error
+          upload-sarif: "false"
+      - name: Check the results
+        env:
+          FIXED: ${{ steps.fixed.outputs.json }}
+          BROKEN: ${{ steps.broken.outputs.json }}
+          SARIF: ${{ steps.broken.outputs.sarif }}
+          CODE: ${{ steps.broken.outputs.exit-code }}
+          OUTCOME: ${{ steps.broken.outcome }}
+        run: |
+          jq --exit-status '[.findings[].rule] == ["SSC012"]' "$FIXED"
+          jq --exit-status '.summary.errors == 6 and .failOn == "error"' "$BROKEN"
+          jq --exit-status '.runs[0].results | length == 10' "$SARIF"
+          # Code scanning needs paths from the root of the repository.
+          jq --raw-output '.runs[0].results[].locations[].physicalLocation.artifactLocation.uri' "$SARIF" | xargs ls -d
+          test "$CODE" = 1
+          test "$OUTCOME" = failure
+          test -z "$(find "$RUNNER_TEMP" -name plan.json)"

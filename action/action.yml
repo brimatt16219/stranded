@@ -1,0 +1,59 @@
+name: Stranded static stability scan
+description: Find failover steps that depend on a cloud control plane which can be down during the outage.
+author: Stranded contributors
+branding:
+  icon: life-buoy
+  color: orange
+
+inputs:
+  config:
+    description: Configuration file, relative to the repository.
+    default: ssc.yaml
+  plan:
+    description: Terraform plan, as the binary file of terraform plan -out or as the JSON of terraform show -json. A binary plan needs terraform on the PATH and an initialized directory.
+    default: ""
+  fail-on:
+    description: Lowest severity that fails the job, which is info, warning or error. The default comes from the configuration.
+    default: ""
+  upload-sarif:
+    description: Upload the findings to GitHub code scanning. This needs the permission security-events write.
+    default: "true"
+
+outputs:
+  sarif:
+    description: Path of the SARIF report.
+    value: ${{ steps.scan.outputs.sarif }}
+  json:
+    description: Path of the JSON report.
+    value: ${{ steps.scan.outputs.json }}
+  exit-code:
+    description: Exit code of the scan. 0 means no findings at the fail level, 1 findings, 3 a configuration error.
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    # ssc is built from the commit of the Action itself, so pinning the Action
+    # by SHA pins the tool as well.
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: ${{ github.action_path }}/../go.mod
+        cache-dependency-path: ${{ github.action_path }}/../go.sum
+    - id: scan
+      shell: bash
+      env:
+        SSC_CONFIG: ${{ inputs.config }}
+        SSC_PLAN: ${{ inputs.plan }}
+        SSC_FAIL_ON: ${{ inputs.fail-on }}
+        SSC_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: bash "$GITHUB_ACTION_PATH/scan.sh"
+    - if: ${{ inputs.upload-sarif == 'true' && steps.scan.outputs.sarif != '' }}
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif }}
+        category: stranded
+    # The result is reported last, so that findings are uploaded first.
+    - shell: bash
+      env:
+        SSC_EXIT: ${{ steps.scan.outputs.exit-code }}
+      run: exit "$SSC_EXIT"

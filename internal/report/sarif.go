@@ -2,6 +2,9 @@ package report
 
 import (
 	"fmt"
+	"net/url"
+	"path"
+	"regexp"
 	"strings"
 
 	"github.com/brimatt16219/stranded/internal/rules"
@@ -161,9 +164,9 @@ func (r *Report) sarif() *sarifLog {
 		}
 		// Code scanning needs a file for every result. Findings about no file
 		// point at the configuration, which is where paths are declared.
-		location := sarifLocation{Physical: sarifPhysical{Artifact: sarifArtifact{URI: r.Config}}}
+		location := sarifLocation{Physical: sarifPhysical{Artifact: sarifArtifact{URI: uri(r.Config)}}}
 		if f.Site.File != "" {
-			location.Physical.Artifact.URI = f.Site.File
+			location.Physical.Artifact.URI = uri(path.Join(path.Dir(r.Config), f.Site.File))
 			if f.Site.Line > 0 {
 				location.Physical.Region = &sarifRegion{StartLine: f.Site.Line}
 			}
@@ -190,3 +193,17 @@ func (r *Report) sarif() *sarifLog {
 	run.Tool.Driver = driver
 	return &sarifLog{Schema: "https://json.schemastore.org/sarif-2.1.0.json", Version: "2.1.0", Runs: []sarifRun{run}}
 }
+
+// uri turns a path with forward slashes into a URI. Files of findings are
+// relative to the configuration, but code scanning wants them relative to the
+// repository, which is where ssc is expected to run.
+func uri(file string) string {
+	u := url.URL{Path: file}
+	if path.IsAbs(file) || drive.MatchString(file) {
+		u.Scheme = "file"
+		u.Path = "/" + strings.TrimPrefix(file, "/")
+	}
+	return u.String()
+}
+
+var drive = regexp.MustCompile(`^[A-Za-z]:/`)

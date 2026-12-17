@@ -206,6 +206,55 @@ func TestContent(t *testing.T) {
 	}
 }
 
+func TestURI(t *testing.T) {
+	for file, want := range map[string]string{
+		"app/failover.py": "app/failover.py", "my ops/a#b.sh": "my%20ops/a%23b.sh", "/repo/a.py": "file:///repo/a.py", "D:/repo/a.py": "file:///D:/repo/a.py",
+	} {
+		if got := uri(file); got != want {
+			t.Errorf("uri(%q) = %q, want %q", file, got, want)
+		}
+	}
+	r := sample(t)
+	r.Config = "infra/live/ssc.yaml"
+	var out bytes.Buffer
+	if err := r.Write(&out, "sarif"); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"infra/live/app/failover.py"`, `"infra/live/ssc.yaml"`} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("no location %s", want)
+		}
+	}
+}
+
+func TestCompare(t *testing.T) {
+	r := sample(t)
+	var old bytes.Buffer
+	if err := r.Write(&old, "json"); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Compare(old.Bytes()); err != nil || *r.NewFindings != 0 {
+		t.Errorf("compared with itself: %v, %v new", err, *r.NewFindings)
+	}
+	if err := r.Compare([]byte(`{"findings":[]}`)); err != nil || *r.NewFindings != len(r.Findings)-r.Summary.Suppressed {
+		t.Errorf("compared with nothing: %v, %v new of %d", err, *r.NewFindings, len(r.Findings))
+	}
+	for _, format := range Formats {
+		var out bytes.Buffer
+		if err := r.Write(&out, format); err != nil {
+			t.Fatal(err)
+		}
+		if format != "sarif" && !strings.Contains(out.String(), "new") {
+			t.Errorf("%s does not say what is new", format)
+		}
+	}
+	for _, bad := range []string{"", "{}", "[]"} {
+		if err := r.Compare([]byte(bad)); err == nil {
+			t.Errorf("%q was accepted as a baseline", bad)
+		}
+	}
+}
+
 func TestEmptyReport(t *testing.T) {
 	r := New("v", "kb", "ssc.yaml", "warning", &rules.Result{Findings: []rules.Finding{}}, nil)
 	if r.Failed || !strings.Contains(string(render(t, r, "md")), "No findings.") || !strings.Contains(string(render(t, r, "text")), "0 errors") {

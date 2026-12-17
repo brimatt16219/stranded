@@ -3,6 +3,7 @@ package report
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"slices"
@@ -42,6 +43,9 @@ type Report struct {
 	Findings []rules.Finding   `json:"findings"`
 	// Warnings say what could not be analyzed.
 	Warnings []string `json:"warnings"`
+	// NewFindings counts the findings that an earlier report lacks. It is nil
+	// without one.
+	NewFindings *int `json:"newFindings,omitempty"`
 }
 
 // Summary counts the findings that are not suppressed, and those that are.
@@ -76,6 +80,35 @@ func New(version, kbVersion, configFile string, failOn severity.Severity, res *r
 	return r
 }
 
+// Compare marks the findings that an earlier JSON report does not have.
+// Suppressed findings are never new.
+func (r *Report) Compare(earlier []byte) error {
+	var old struct {
+		Findings []struct {
+			ID string `json:"id"`
+		} `json:"findings"`
+	}
+	if err := json.Unmarshal(earlier, &old); err != nil {
+		return fmt.Errorf("the baseline is not a JSON report: %w", err)
+	}
+	if old.Findings == nil {
+		return errors.New("the baseline is not a JSON report: it has no list of findings")
+	}
+	known := map[string]bool{}
+	for _, f := range old.Findings {
+		known[f.ID] = true
+	}
+	count := 0
+	for i := range r.Findings {
+		f := &r.Findings[i]
+		if f.New = f.Suppressed == nil && !known[f.ID]; f.New {
+			count++
+		}
+	}
+	r.NewFindings = &count
+	return nil
+}
+
 // Write writes the report in a format.
 func (r *Report) Write(w io.Writer, format string) error {
 	switch format {
@@ -100,7 +133,11 @@ func encode(w io.Writer, v any) error {
 
 func (r *Report) totals() string {
 	s := r.Summary
-	return fmt.Sprintf("%d errors, %d warnings, %d info, %d suppressed", s.Errors, s.Warnings, s.Info, s.Suppressed)
+	text := fmt.Sprintf("%d errors, %d warnings, %d info, %d suppressed", s.Errors, s.Warnings, s.Info, s.Suppressed)
+	if r.NewFindings != nil {
+		text += fmt.Sprintf(", %d new", *r.NewFindings)
+	}
+	return text
 }
 
 // groups returns the findings by path, with the findings about no path last.
@@ -162,6 +199,9 @@ func (r *Report) text(w io.Writer) error {
 			if f.Suppressed != nil {
 				level = "suppressed"
 			}
+			if f.New {
+				level += " (new)"
+			}
 			fmt.Fprintf(&b, "\n  %-10s %s  %s\n", level, f.Rule, f.Name)
 			line := func(label, value string) {
 				if value != "" {
@@ -222,6 +262,9 @@ func (r *Report) markdown(w io.Writer) error {
 			if f.Suppressed != nil {
 				level = "suppressed"
 				why += " Accepted: " + f.Suppressed.Justification
+			}
+			if f.New {
+				level += " (**new**)"
 			}
 			fmt.Fprintf(&b, "| %s | [%s](%srules/%s/) %s | %s | %s | %s Fix: %s |\n", level, f.Rule, DocsURL, strings.ToLower(f.Rule), cell(f.Name), cell(f.Site.String()), cell(f.Subject), cell(why), cell(f.Fix))
 		}

@@ -231,7 +231,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "ops/old.sh"
+                  "uri": "dir/ops/old.sh"
                 }
               }
             }
@@ -255,7 +255,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/a|b<script>.py"
+                  "uri": "dir/app/a%7Cb%3Cscript%3E.py"
                 },
                 "region": {
                   "startLine": 3
@@ -283,7 +283,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/failover.py"
+                  "uri": "dir/app/failover.py"
                 },
                 "region": {
                   "startLine": 21
@@ -312,7 +312,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "ops/promote.sh"
+                  "uri": "dir/ops/promote.sh"
                 },
                 "region": {
                   "startLine": 8
@@ -341,7 +341,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "ops/promote.sh"
+                  "uri": "dir/ops/promote.sh"
                 },
                 "region": {
                   "startLine": 13
@@ -370,7 +370,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/failover.py"
+                  "uri": "dir/app/failover.py"
                 },
                 "region": {
                   "startLine": 21
@@ -399,7 +399,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/failover.py"
+                  "uri": "dir/app/failover.py"
                 },
                 "region": {
                   "startLine": 22
@@ -428,7 +428,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/failover.py"
+                  "uri": "dir/app/failover.py"
                 },
                 "region": {
                   "startLine": 23
@@ -463,7 +463,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "ops/promote.sh"
+                  "uri": "dir/ops/promote.sh"
                 },
                 "region": {
                   "startLine": 17
@@ -491,7 +491,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "main.tf"
+                  "uri": "dir/main.tf"
                 },
                 "region": {
                   "startLine": 30
@@ -523,7 +523,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app/failover.py"
+                  "uri": "dir/app/failover.py"
                 },
                 "region": {
                   "startLine": 5
@@ -575,7 +575,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "ops/promote.sh"
+                  "uri": "dir/ops/promote.sh"
                 },
                 "region": {
                   "startLine": 13

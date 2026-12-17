@@ -49,7 +49,7 @@ func findings(ctx context.Context, configFile, plan, failOn string) (*report.Rep
 }
 
 func newScanCommand() *cobra.Command {
-	var configFile, plan, formats, out, failOn string
+	var configFile, plan, formats, out, failOn, baseline string
 	cmd := &cobra.Command{
 		Use:   "scan",
 		Short: "Find control-plane dependencies on recovery paths",
@@ -73,6 +73,15 @@ func newScanCommand() *cobra.Command {
 			r, _, err := findings(cmd.Context(), configFile, plan, failOn)
 			if err != nil {
 				return err
+			}
+			if baseline != "" {
+				data, err := os.ReadFile(baseline) //nolint:gosec // The user names the file.
+				if err == nil {
+					err = r.Compare(data)
+				}
+				if err != nil {
+					return &ExitError{Code: ExitUsage, Err: err}
+				}
 			}
 			switch {
 			case len(list) > 1:
@@ -105,6 +114,7 @@ func newScanCommand() *cobra.Command {
 	cmd.Flags().StringVar(&plan, "plan", "", "Terraform plan, from terraform show -json")
 	cmd.Flags().StringVar(&formats, "format", "text", "output formats, separated by commas: "+strings.Join(report.Formats, ", "))
 	cmd.Flags().StringVar(&out, "out", "", "output file, or directory for several formats")
+	cmd.Flags().StringVar(&baseline, "baseline", "", "earlier JSON report: findings that it lacks are marked as new")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "lowest severity that fails the scan: info, warning or error (default from the configuration)")
 	return cmd
 }

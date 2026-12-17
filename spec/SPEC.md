@@ -242,7 +242,7 @@ stranded/
 | Command | What it does |
 | --- | --- |
 | `ssc init` | Writes a starter `ssc.yaml` by detecting Terraform, CloudFormation and workflows in the repo |
-| `ssc scan [--plan plan.json] [--format text,json,sarif,md] [--out path] [--fail-on level]` | Builds the graph, runs all rules and reports findings |
+| `ssc scan [--plan plan.json] [--format text,json,sarif,md] [--out path] [--fail-on level] [--baseline report.json]` | Builds the graph, runs all rules and reports findings |
 | `ssc graph [--plan plan.json] --out graph.mmd` | Exports the dependency graph (Mermaid or JSON) |
 | `ssc explain <finding-id or rule>` | Explains a finding or rule with sources and fixes |
 | `ssc kb list` and `ssc kb check` | Browses the knowledge base and validates citations |
@@ -262,7 +262,7 @@ Recovery paths (section 2), operating regions, sandbox accounts, severity overri
 
 ### GitHub Action
 
-A composite action that installs `ssc`, runs `terraform show -json` when a plan is provided, runs `ssc scan --format sarif`, uploads results with `github/codeql-action/upload-sarif`, and writes a job summary with new findings per recovery path. Inputs: `config`, `plan`, `fail-on`.
+A composite action that installs `ssc`, runs `terraform show -json` when a plan is provided, runs `ssc scan --format sarif`, uploads results with `github/codeql-action/upload-sarif`, and writes a job summary per recovery path. In pull requests, findings that the base commit does not have are marked as new. Inputs: `config`, `plan`, `fail-on`, `upload-sarif`. The Action builds `ssc` from its own commit (ADR-0019).
 
 ## 8. Testing strategy and demo scenarios
 

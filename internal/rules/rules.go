@@ -67,6 +67,9 @@ type Finding struct {
 	// Trace leads from the path to the subject.
 	Trace      []string     `json:"trace,omitempty"`
 	Suppressed *Suppression `json:"suppressed,omitempty"`
+	// New is set if the scan was compared with an earlier one that does not
+	// have the finding.
+	New bool `json:"new,omitempty"`
 }
 
 // Result is the outcome of an evaluation.

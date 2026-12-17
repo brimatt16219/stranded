@@ -114,3 +114,8 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - `demo/drill.sh` deploys a variant to LocalStack and drills it. `demo/check-drill.sh` checks the result in the CI job `drill`.
 - `test/integration/drill_test.go` drills a role on LocalStack, including an interrupt in the middle.
+
+### 19. Policy generator and GitHub Action
+
+- `internal/policy` and `ssc policy`, `ssc scan --baseline`, and the composite Action in `action/`. Decisions are in ADR-0019.
+- The CI job `action` runs the Action from the checkout on both demo variants, with a JSON plan and with a binary one.
