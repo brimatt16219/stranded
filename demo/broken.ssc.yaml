@@ -18,3 +18,22 @@ recovery_paths:
       - workflow: workflows/broken/emergency-deploy.yml
       - script: ops/broken/promote-replica.sh
     roles: ["arn:aws:iam::123456789012:role/larkspur-failover"]
+    # How "ssc drill" runs this path. See drill.sh for local drills.
+    drill:
+      trigger:
+        stepfunction: arn:aws:states:us-west-2:123456789012:stateMachine:drain-and-promote
+      region: us-west-2
+      timeout: 5m
+      local:
+        # LocalStack runs neither the state machine nor the function here, so
+        # the same code runs as processes.
+        commands:
+          - [python, app/broken/failover.py]
+          - [bash, ops/broken/promote-replica.sh]
+        env:
+          API_RECORD: api.payments.larkspur.example
+          HOSTED_ZONE_ID: Z0000000000000
+          PAYMENTS_TABLE: larkspur-payments
+          STANDBY_ENDPOINT: standby.larkspur.example
+          STANDBY_GROUP: larkspur-settlement-standby
+          TRUST_POLICY: ops/broken/trust-policy.json

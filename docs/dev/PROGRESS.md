@@ -109,3 +109,8 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - `internal/drill` (policy, gateway, engine, state, AWS clients, report), `internal/telemetry`, and `ssc drill` with `ssc drill cleanup`. Decisions are in ADR-0018.
 - Tests end a drill in every way it can end and check that nothing is left behind. No test talks to AWS.
+
+### 18. Local drills in CI
+
+- `demo/drill.sh` deploys a variant to LocalStack and drills it. `demo/check-drill.sh` checks the result in the CI job `drill`.
+- `test/integration/drill_test.go` drills a role on LocalStack, including an interrupt in the middle.
