@@ -113,7 +113,7 @@ Recovery path regional-failover
   warning    SSC009  Recovery role too broad or too narrow
     id:         SSC009-fbefa0d5
     what:       arn:aws:iam::123456789012:role/failover
-    why:        The role arn:aws:iam::123456789012:role/failover does not fit the path: it cannot perform sts:GetCallerIdentity, which the path calls, and it allows iam:*, which are control-plane actions that the path does not call.
+    why:        The role arn:aws:iam::123456789012:role/failover does not fit the path: it allows iam:*, which are control-plane actions that the path does not call.
     fix:        Use the least-privilege policy that ssc policy generates from the graph.
     source:     AWS Fault Isolation Boundaries: Partitional services best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html (retrieved 2026-11-30)
 

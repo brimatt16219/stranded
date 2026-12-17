@@ -150,21 +150,35 @@ func (l *linker) run(kind config.Kind, target string) bool {
 	for _, r := range found {
 		l.declared[r.Address] = true
 	}
+	if kind != config.Module {
+		l.assume(compute, found)
+	}
 	reached := l.index.Reachable(found)
 	if kind == config.Module {
 		reached = append(reached, found...)
 	}
 	for _, r := range reached {
-		switch {
-		case r.Kind == Role && kind != config.Module:
-			l.builder.Assume(compute, l.roleName(r))
-			l.builder.Role(l.roleName(r), Permissions(r))
-		case r.Kind.Replicable():
+		if r.Kind.Replicable() {
 			l.nodes[r.Address] = r
 			l.builder.Use(compute, graph.ResourceID(r.Address))
 		}
 	}
 	return true
+}
+
+// assume links the roles that resources name themselves. Roles further away,
+// such as that of a function that a state machine starts, belong to others.
+func (l *linker) assume(compute string, resources []*Resource) {
+	for _, r := range resources {
+		for _, address := range r.References() {
+			for _, role := range l.index.Config(address) {
+				if role.Kind == Role {
+					l.builder.Assume(compute, l.roleName(role))
+					l.builder.Role(l.roleName(role), Permissions(role))
+				}
+			}
+		}
+	}
 }
 
 // roleName prefers the ARN, which configurations use. A role that is not

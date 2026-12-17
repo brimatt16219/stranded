@@ -176,6 +176,11 @@ func (p *planReader) values(m *tfjson.StateModule, onlyData bool, depth int) err
 	return nil
 }
 
+// optional lists attributes that the provider fills in if they are not set. A
+// plan calls them unknown, but leaving them out has a known meaning: no
+// replication, and no policies.
+var optional = []string{"multi_region", "replication_configuration", "inline_policy", "managed_policy_arns"}
+
 func (p *planReader) resource(r *tfjson.StateResource) {
 	if !strings.HasPrefix(r.Type, "aws_") {
 		return
@@ -186,6 +191,12 @@ func (p *planReader) resource(r *tfjson.StateResource) {
 	}
 	if c, ok := p.configs[out.config]; ok {
 		out.refs, out.providerRegion = p.configured(c)
+		out.unknown = maps.Clone(out.unknown)
+		for _, attr := range optional {
+			if _, set := c.resource.Expressions[attr]; !set {
+				delete(out.unknown, attr)
+			}
+		}
 	}
 	p.found[r.Address] = out
 }

@@ -1,0 +1,20 @@
+# The broken variant of the demo. Run from this directory:
+#   ssc scan --config broken.ssc.yaml --plan plans/broken.json
+minimum_kb_version: 2026.11.30
+fail_on: warning
+operating_regions: [us-east-1, us-west-2]
+
+inputs:
+  terraform: [terraform/broken]
+  code: [app/broken, ops/broken, workflows/broken]
+
+recovery_paths:
+  - name: regional-failover
+    triggers: ["alarm: api-5xx-high"]
+    runs:
+      - stepfunction: drain-and-promote
+      - lambda: failover-orchestrator
+        code: app/broken
+      - workflow: workflows/broken/emergency-deploy.yml
+      - script: ops/broken/promote-replica.sh
+    roles: ["arn:aws:iam::123456789012:role/larkspur-failover"]

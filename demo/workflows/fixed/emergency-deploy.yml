@@ -1,0 +1,23 @@
+# ssc:recovery
+# Deploys nothing. It publishes the same signal as the failover function, for
+# the case that the function itself cannot run.
+name: emergency-deploy
+on: workflow_dispatch
+
+permissions:
+  id-token: write
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.FAILOVER_ROLE_ARN }}
+          aws-region: ${{ vars.SIGNAL_REGION }}
+      - name: Publish the failover signal
+        run: |
+          aws cloudwatch put-metric-data \
+            --namespace Larkspur/Failover \
+            --metric-name PrimaryRegionDown \
+            --value 1

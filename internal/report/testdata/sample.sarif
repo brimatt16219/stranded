@@ -545,7 +545,7 @@
           "ruleIndex": 9,
           "level": "warning",
           "message": {
-            "text": "The role arn:aws:iam::123456789012:role/failover does not fit the path: it cannot perform sts:GetCallerIdentity, which the path calls, and it allows iam:*, which are control-plane actions that the path does not call. Fix: Use the least-privilege policy that ssc policy generates from the graph. Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
+            "text": "The role arn:aws:iam::123456789012:role/failover does not fit the path: it allows iam:*, which are control-plane actions that the path does not call. Fix: Use the least-privilege policy that ssc policy generates from the graph. Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
           },
           "locations": [
             {

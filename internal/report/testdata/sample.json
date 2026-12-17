@@ -356,7 +356,7 @@
       "path": "regional-failover",
       "site": {},
       "subject": "arn:aws:iam::123456789012:role/failover",
-      "message": "The role arn:aws:iam::123456789012:role/failover does not fit the path: it cannot perform sts:GetCallerIdentity, which the path calls, and it allows iam:*, which are control-plane actions that the path does not call.",
+      "message": "The role arn:aws:iam::123456789012:role/failover does not fit the path: it allows iam:*, which are control-plane actions that the path does not call.",
       "fix": "Use the least-privilege policy that ssc policy generates from the graph.",
       "sources": [
         {

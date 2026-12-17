@@ -280,10 +280,10 @@ The demo is a small two-region payments API (API Gateway, Lambda, DynamoDB, Rout
 
 | Scenario (broken variant) | Expected finding | Fixed variant |
 | --- | --- | --- |
-| Failover Lambda calls `route53:ChangeResourceRecordSets` | SSC001, SSC002 | Route 53 failover records with health checks, or ARC routing control |
+| Failover Lambda calls `route53:ChangeResourceRecordSets` | SSC001, SSC002 | Route 53 failover records that follow a health check on a failover signal (ADR-0016) |
 | Failover code uses the global STS endpoint | SSC003 | Regional STS endpoint configured |
 | Failover scales an Auto Scaling group up from zero | SSC004 | Warm standby capacity |
-| Emergency workflow runs `terraform apply` | SSC005 | Workflow only flips a routing control |
+| Emergency workflow runs `terraform apply` | SSC005 | Workflow only publishes the failover signal (ADR-0016) |
 | DynamoDB table is single-region; KMS key has no replica | SSC006 | Global table; multi-region KMS key |
 | Recovery script creates an IAM role | SSC001 | Role pre-created |
 | Code hard-codes `us-east-1` | SSC008 | Region from config |

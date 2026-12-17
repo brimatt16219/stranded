@@ -299,6 +299,34 @@ func TestPolicyOrderAcrossModules(t *testing.T) {
 	}
 }
 
+// TestReferencesToInstances covers resources and modules with count.
+func TestReferencesToInstances(t *testing.T) {
+	m := hclModel(t, `
+resource "aws_lambda_function" "f" {
+  count = 2
+}
+resource "aws_iam_role" "r" {}
+resource "aws_sfn_state_machine" "m" {
+  definition = jsonencode({ a = aws_lambda_function.f[1].arn, b = aws_lambda_function.f[0].arn, c = module.x["k"].out, d = aws_iam_role.r.arn })
+}
+resource "aws_sfn_state_machine" "huge" {
+  definition = jsonencode({ a = aws_lambda_function.f[1000000000].arn })
+}
+resource "aws_sfn_state_machine" "mixed" {
+  definition = jsonencode({ a = aws_lambda_function.f[0].arn, b = aws_lambda_function.f.arn })
+}
+`)
+	d := find(t, m, "aws_sfn_state_machine.m").Definition
+	if want := `{"a":"${aws_lambda_function.f.arn}","b":"${aws_lambda_function.f.arn}","c":"${module.x.out}","d":"${aws_iam_role.r.arn}"}`; !d.Known || d.Text != want {
+		t.Errorf("definition = %+v", d)
+	}
+	for _, name := range []string{"huge", "mixed"} {
+		if d := find(t, m, "aws_sfn_state_machine."+name).Definition; d.Known {
+			t.Errorf("%s = %+v, want unknown", name, d)
+		}
+	}
+}
+
 func TestHCLWarnings(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -427,7 +455,6 @@ func TestLink(t *testing.T) {
 			"uses resource:aws_secretsmanager_secret.api",
 		}, 0},
 		{"state machine through its function", "[{stepfunction: drain-and-promote}]", "stepfunction:drain-and-promote", []string{
-			"assumes role:aws_iam_role.failover",
 			"uses resource:aws_dynamodb_table.payments",
 			"uses resource:aws_kms_key.main",
 			"uses resource:aws_secretsmanager_secret.api",

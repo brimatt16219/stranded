@@ -225,6 +225,23 @@ func TestRules(t *testing.T) {
 		{"SSC009", "everything", permissions(true, "*"), []string{"warning"}},
 		{"SSC009", "unused control action", permissions(true, "route53:ChangeResourceRecordSets"), []string{"warning"}},
 		{"SSC009", "broad although incomplete", permissions(false, "iam:CreateRole"), []string{"warning"}},
+		{"SSC009", "role of another function", func(b *graph.Builder, c string) {
+			f := b.Compute("lambda", "f")
+			b.Start(c, f)
+			b.Assume(f, "arn:aws:iam::123456789012:role/f")
+			b.Role("arn:aws:iam::123456789012:role/f", &graph.Role{Allow: []string{"sqs:SendMessage"}, Complete: true})
+			b.Call(f, "DynamoDB", "PutItem", call(1))
+		}, []string{"warning"}},
+		{"SSC009", "every function has its own role", func(b *graph.Builder, c string) {
+			f := b.Compute("lambda", "f")
+			b.Start(c, f)
+			b.Assume(f, "arn:aws:iam::123456789012:role/f")
+			b.Role("arn:aws:iam::123456789012:role/f", &graph.Role{Allow: []string{"dynamodb:PutItem"}, Complete: true})
+			b.Call(f, "DynamoDB", "PutItem", call(1))
+			b.Call(c, "SNS", "Publish", call(2))
+			b.Role(role, &graph.Role{Allow: []string{"sns:Publish"}, Complete: true})
+		}, []string{}},
+		{"SSC009", "calls that need no permission", both(calls("STS", "GetCallerIdentity", nil), permissions(true)), []string{}},
 		{"SSC009", "exact", both(calls("DynamoDB", "PutItem", nil), permissions(true, "dynamodb:PutItem")), []string{}},
 		{"SSC009", "wildcard on data actions", both(calls("DynamoDB", "PutItem", nil), permissions(true, "dynamodb:Put*", "sqs:SendMessage")), []string{}},
 		{"SSC009", "control action that the path calls", both(calls("Route 53", "ChangeResourceRecordSets", nil), permissions(true, "route53:changeresourcerecordsets")), []string{}},

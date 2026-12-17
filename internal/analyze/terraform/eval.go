@@ -87,7 +87,7 @@ func variables(refs []hcl.Traversal, m *module) map[string]cty.Value {
 		case "each", "count", "path", "self", "terraform":
 			out[root] = cty.DynamicVal
 		default:
-			if !insert(tree, traversalPath(t), root) {
+			if !insertIndexed(tree, t) && !insert(tree, traversalPath(t), root) {
 				out[root] = cty.DynamicVal
 			}
 		}
@@ -168,8 +168,86 @@ func insert(tree map[string]any, parts []string, root string) bool {
 	return true
 }
 
+// maxIndex limits the instances that a reference such as x.y[3].arn creates.
+const maxIndex = 100
+
+// instances stands for the instances of a resource or a module that uses count
+// or for_each. Keys are numbers or texts.
+type instances map[any]map[string]any
+
+// insertIndexed adds a placeholder for type.name[key].attribute or
+// module.name[key].output. The placeholder leaves the key out, because
+// references go to configurations and not to instances.
+func insertIndexed(tree map[string]any, t hcl.Traversal) bool {
+	if len(t) != 4 || t.RootName() == "data" {
+		return false
+	}
+	name, ok1 := t[1].(hcl.TraverseAttr)
+	index, ok2 := t[2].(hcl.TraverseIndex)
+	attr, ok3 := t[3].(hcl.TraverseAttr)
+	if !ok1 || !ok2 || !ok3 || index.Key.IsNull() || !index.Key.IsKnown() {
+		return false
+	}
+	var key any
+	switch index.Key.Type() {
+	case cty.Number:
+		n, _ := index.Key.AsBigFloat().Int64()
+		if n < 0 || n >= maxIndex {
+			return false
+		}
+		key = n
+	case cty.String:
+		key = index.Key.AsString()
+	default:
+		return false
+	}
+	group, ok := tree[t.RootName()].(map[string]any)
+	if !ok {
+		group = map[string]any{}
+		tree[t.RootName()] = group
+	}
+	list, ok := group[name.Name].(instances)
+	if !ok {
+		if _, taken := group[name.Name]; taken {
+			return false
+		}
+		list = instances{}
+		group[name.Name] = list
+	}
+	if list[key] == nil {
+		list[key] = map[string]any{}
+	}
+	list[key][attr.Name] = placeholder + t.RootName() + "." + name.Name + "." + attr.Name + "}"
+	return true
+}
+
+// value returns a tuple if the keys are numbers, or else an object.
+func (list instances) value() cty.Value {
+	byText, byNumber := map[string]cty.Value{}, []cty.Value{}
+	for key, attrs := range list {
+		switch k := key.(type) {
+		case string:
+			byText[k] = values(attrs)
+		case int64:
+			for int64(len(byNumber)) <= k {
+				byNumber = append(byNumber, cty.DynamicVal)
+			}
+			byNumber[k] = values(attrs)
+		}
+	}
+	switch {
+	case len(byText) == 0:
+		return cty.TupleVal(byNumber)
+	case len(byNumber) == 0:
+		return cty.ObjectVal(byText)
+	}
+	return cty.DynamicVal
+}
+
 func values(node any) cty.Value {
 	switch n := node.(type) {
+	case instances:
+		return n.value()
 	case string:
 		return cty.StringVal(n)
 	case map[string]any:

@@ -358,48 +358,80 @@ func (e *evaluator) resource(p *graph.Node, edge *graph.Edge, n *graph.Node) {
 	}
 }
 
-// roles checks the permissions of every role that a path uses (SSC009).
+// free lists data-plane actions that need no permission of the caller. The
+// STS documentation says so for GetCallerIdentity, and the two federated
+// operations are not signed at all.
+var free = []string{"sts:GetCallerIdentity", "sts:AssumeRoleWithWebIdentity", "sts:AssumeRoleWithSAML"}
+
+// roles checks the permissions of every role that a path uses (SSC009). A role
+// is compared with the calls of the compute that assumes it. A role that only
+// the path names is compared with the compute that has no role of its own.
 func (e *evaluator) roles(p *graph.Node, reached []*graph.Edge) {
-	type need struct{ action, operation string }
-	var data []need
-	used := map[string]bool{}
+	users := map[string][]string{}
+	hasRole := map[string]bool{}
+	var order []string
 	for _, edge := range reached {
-		n, _ := e.in.Graph.Node(edge.To)
-		if n.Kind != graph.OperationNode || edge.Call.Confidence == graph.Unknown {
+		if edge.Kind != graph.Assumes {
 			continue
 		}
-		action, ok := e.in.KB.PrimaryAction(n.Operation.Service, n.Operation.Name)
+		if _, seen := users[edge.To]; !seen {
+			users[edge.To] = nil
+			order = append(order, edge.To)
+		}
+		if edge.From != p.ID {
+			users[edge.To] = append(users[edge.To], edge.From)
+			hasRole[edge.From] = true
+		}
+	}
+	for _, id := range order {
+		n, _ := e.in.Graph.Node(id)
+		if n.Role == nil {
+			continue
+		}
+		e.role(p, n, reached, func(compute string) bool {
+			if len(users[id]) > 0 {
+				return slices.Contains(users[id], compute)
+			}
+			return !hasRole[compute]
+		})
+	}
+}
+
+// role compares one role with the calls of the compute that uses it.
+func (e *evaluator) role(p, n *graph.Node, reached []*graph.Edge, uses func(compute string) bool) {
+	var data []string
+	used := map[string]bool{}
+	for _, edge := range reached {
+		to, _ := e.in.Graph.Node(edge.To)
+		if to.Kind != graph.OperationNode || !uses(edge.From) {
+			continue
+		}
+		action, ok := e.in.KB.PrimaryAction(to.Operation.Service, to.Operation.Name)
 		if !ok {
 			continue
 		}
 		used[strings.ToLower(action)] = true
-		if n.Operation.Plane == kb.Data {
-			data = append(data, need{action, n.Name})
+		if to.Operation.Plane == kb.Data && !slices.Contains(free, action) && !slices.Contains(data, action) {
+			data = append(data, action)
 		}
 	}
-	for _, edge := range reached {
-		n, _ := e.in.Graph.Node(edge.To)
-		if edge.Kind != graph.Assumes || n.Role == nil {
-			continue
-		}
-		var problems []string
-		if n.Role.Complete {
-			var narrow []string
-			for _, d := range data {
-				if !allowed(n.Role, d.action) && !slices.Contains(narrow, d.action) {
-					narrow = append(narrow, d.action)
-				}
-			}
-			if len(narrow) > 0 {
-				problems = append(problems, "it cannot perform "+list(narrow)+", which the path calls")
+	var problems []string
+	if n.Role.Complete {
+		var narrow []string
+		for _, action := range data {
+			if !allowed(n.Role, action) {
+				narrow = append(narrow, action)
 			}
 		}
-		if broad := e.broad(n.Role, used); len(broad) > 0 {
-			problems = append(problems, "it allows "+list(broad)+", which are control-plane actions that the path does not call")
+		if len(narrow) > 0 {
+			problems = append(problems, "it cannot perform "+list(narrow)+", which the path calls")
 		}
-		if len(problems) > 0 {
-			e.add(p, nil, n, "SSC009", "", n.Name, fmt.Sprintf("The role %s does not fit the path: %s.", n.Name, strings.Join(problems, ", and ")), nil)
-		}
+	}
+	if broad := e.broad(n.Role, used); len(broad) > 0 {
+		problems = append(problems, "it allows "+list(broad)+", which are control-plane actions that the path does not call")
+	}
+	if len(problems) > 0 {
+		e.add(p, nil, n, "SSC009", "", n.Name, fmt.Sprintf("The role %s does not fit the path: %s.", n.Name, strings.Join(problems, ", and ")), nil)
 	}
 }
 

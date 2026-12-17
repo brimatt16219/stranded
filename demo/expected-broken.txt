@@ -1,0 +1,9 @@
+error SSC001 app/broken/failover.py Route 53 ChangeResourceRecordSets
+error SSC001 ops/broken/promote-replica.sh IAM CreateRole
+error SSC002 app/broken/failover.py Route 53 ChangeResourceRecordSets
+error SSC003 app/broken/failover.py STS GetCallerIdentity
+warning SSC004 app/broken/failover.py Auto Scaling SetDesiredCapacity
+warning SSC005 workflows/broken/emergency-deploy.yml terraform apply
+error SSC006 terraform/broken/main.tf aws_dynamodb_table.payments
+error SSC006 terraform/broken/main.tf aws_kms_key.payments
+warning SSC008 app/broken/failover.py client at app/broken/failover.py:15

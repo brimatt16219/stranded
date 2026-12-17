@@ -1,0 +1,22 @@
+# ssc:recovery
+# Broken on purpose: an emergency is the worst time for a deployment.
+name: emergency-deploy
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.OPERATING_REGION }}
+      - name: Bring up the standby region
+        run: |
+          terraform init
+          terraform apply -auto-approve -var active_region=us-west-2

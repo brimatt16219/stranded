@@ -147,6 +147,10 @@ func (m *Model) Merge(other *Model) {
 	for _, r := range other.Resources {
 		byConfig[r.Config] = r
 	}
+	configOf := map[string]string{}
+	for _, r := range m.Resources {
+		configOf[r.Address] = r.Config
+	}
 	for _, r := range m.Resources {
 		o, ok := byConfig[r.Config]
 		if !ok {
@@ -154,6 +158,18 @@ func (m *Model) Merge(other *Model) {
 		}
 		if r.Site.File == "" {
 			r.Site.File, r.Site.Line = o.Site.File, o.Site.Line
+		}
+		// A document that refers to other resources is not known before apply.
+		// HCL shows it with placeholders.
+		if d := o.Definition; r.Definition != nil && !r.Definition.Known && d != nil && d.Known {
+			r.Definition = &Document{Address: r.Definition.Address, Text: d.Text, Known: true}
+		}
+		for i := range r.Policies {
+			for _, d := range o.Policies {
+				if p := &r.Policies[i]; !p.Known && d.Known && configOf[p.Address] == d.Address {
+					p.Text, p.Known = d.Text, true
+				}
+			}
 		}
 		refs := maps.Clone(r.Refs)
 		if refs == nil {
