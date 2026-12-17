@@ -23,7 +23,6 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 ## Open points for the owner
 
 - All open tasks are in [FINAL-REPORT.md](FINAL-REPORT.md).
-- Spec task T-02 names an employer, and the repository is public. Decide whether that stays in the text.
 
 ## Section log
 

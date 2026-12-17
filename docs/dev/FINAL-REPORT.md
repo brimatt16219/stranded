@@ -82,14 +82,13 @@ Of the 20,429 operations, 1,015 are classified as control plane and 536 as data 
 - While the demo plans were made, `terraform plan` once sent a request to the real Step Functions API to validate a definition. It carried dummy credentials and was rejected. No account was involved. The demo now avoids this (ADR-0016).
 - The knowledge base is from 2026-11-30. AWS changes, so it needs regular review.
 - Only the `aws` partition is supported, so GovCloud and China are not.
-- The release workflow has built on every platform only if its run on `main` is green. Its release step has never run.
+- The release workflow has built `ssc` on every platform. Its release step has never run.
 
 ## Tasks for the owner
 
 | ID | Task | State |
 | --- | --- | --- |
 | T-01 | Choose the final name, and check that it and `ssc` are free | Open |
-| T-02 | Confirm with your employer that this project is allowed. The spec names the employer, and the repository is public. Decide whether the name should stay. It is also in the Git history | Open |
 | T-03 | Create a sandbox account with a budget alert, deploy the demo, and run a real drill | Open |
 | T-04 | Enable GitHub Pages: Settings, Pages, source "GitHub Actions". The next push to `main` publishes the site | Repository exists, Pages is off |
 | T-05 | Decide about the GitHub Marketplace. It needs `action.yml` in the root of a repository, and here it is in `action/` | Open |

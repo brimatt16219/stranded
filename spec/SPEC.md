@@ -303,7 +303,7 @@ In CI, the broken variant must produce exactly the expected findings, the fixed 
 4. **Every knowledge-base fact is cited** to an AWS source with a retrieval date. No unsourced claims about where a control plane lives.
 5. **No publishing.** Do not tag, release, publish the Action to the Marketplace, or enable GitHub Pages. Since 2026-12-14 the build session may push `main`, by the owner's decision (ADR-0010).
 6. **No credentials in the repo or logs.** Use the standard AWS credential chain; never print secrets.
-7. **Employer separation.** Public sources only; the demo is a fictional company.
+7. **Public sources only.** Use no private information; the demo is a fictional company.
 8. **Spec is the source of truth.** Deviations get an ADR and a matching edit to `spec/SPEC.md`.
 9. **No shortcuts.** No `TODO` stubs, skipped tests, ignored errors or findings silently dropped.
 10. **Writing style.** No em dashes in docs, comments, CLI text or reports.
@@ -349,7 +349,6 @@ Each phase ends with `go test ./...`, `golangci-lint run` and (once they exist) 
 | ID | Task |
 | --- | --- |
 | T-01 | Name check: choose a final project name and confirm it and `ssc` are free on GitHub and as a Go module path |
-| T-02 | Employer clearance: confirm with Fiserv that this side project is allowed |
 | T-03 | Create a personal AWS sandbox account (with a budget alert), deploy the demo stack, and run a real blackout drill to record results for the docs site |
 | T-04 | Create the GitHub repository, enable GitHub Pages with the "GitHub Actions" source, and replace `<owner>` |
 | T-05 | Decide whether to publish the Action to the GitHub Marketplace |
