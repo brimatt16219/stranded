@@ -23,3 +23,4 @@ Each record explains one decision that the spec left open, or one deviation from
 | [0017](0017-cloudtrail-comparison.md) | What the CloudTrail comparison counts |
 | [0018](0018-blackout-drills.md) | How blackout drills work and stay safe |
 | [0019](0019-policies-and-action.md) | Generated policies and the GitHub Action |
+| [0020](0020-documentation-site.md) | The documentation site |

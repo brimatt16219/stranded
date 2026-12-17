@@ -1,0 +1,12 @@
+{
+  "name": "docs-accessibility-scan",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "scan": "node scan.js" },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.0"
+  }
+}

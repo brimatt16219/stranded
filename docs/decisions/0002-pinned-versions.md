@@ -25,6 +25,9 @@ The build prompt asks for current versions to be checked and pinned. The version
 | `go.opentelemetry.io/otel` | v1.48.0 | module proxy |
 | `go.yaml.in/yaml/v3` | v3.0.6 | module proxy |
 | `github.com/santhosh-tekuri/jsonschema/v6` | v6.0.3 | module proxy |
+| `github.com/yuin/goldmark` | v1.8.8 | module proxy, for the documentation site |
+| Playwright and `@axe-core/playwright` | 1.66.0 and 4.14.1 | npm, for the accessibility scan |
+| boto3, for drills in CI | 1.45.2 | PyPI |
 | staticcheck (`honnef.co/go/tools`) | v0.8.2 | module proxy |
 | govulncheck (`golang.org/x/vuln`) | v1.10.0 | module proxy |
 | golangci-lint | v2.15.0 | GitHub releases |

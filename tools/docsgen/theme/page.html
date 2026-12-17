@@ -1,0 +1,83 @@
+{{define "head" -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Page.Title}}{{.Page.Title}} | Stranded{{else}}Stranded: will your failover survive the outage?{{end}}</title>
+<meta name="description" content="{{.Page.Description}}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js" defer></script>
+</head>
+{{- end}}
+
+{{define "header" -}}
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="name" href="/"><img src="/icon.svg" width="38" height="24" alt="">Stranded</a>
+<nav aria-label="Site">
+<a href="/getting-started/">Get started</a>
+<a href="/rules/">Rules</a>
+<a href="/kb/">Knowledge base</a>
+<a href="{{.Project}}">GitHub</a>
+</nav>
+</header>
+{{- end}}
+
+{{define "footer" -}}
+<footer class="foot">
+<p>Stranded is open source under the <a href="{{.Project}}/blob/main/LICENSE">Apache License 2.0</a>. It is not affiliated with AWS.</p>
+</footer>
+{{- end}}
+
+{{define "page.html" -}}
+{{template "head" .}}
+<body class="doc">
+{{template "header" .}}
+<div class="sheet">
+<main id="main" tabindex="-1">
+<a class="to-contents" href="#contents">Contents</a>
+<article>
+<h1>{{.Page.Title}}</h1>
+<p class="lede">{{.Page.Description}}</p>
+{{.Body}}
+</article>
+<nav class="passage" aria-label="Previous and next page">
+{{with .Prev}}<a href="/{{.Path}}" rel="prev"><span>Previous</span> {{.Title}}</a>{{end}}
+{{with .Next}}<a href="/{{.Path}}" rel="next"><span>Next</span> {{.Title}}</a>{{end}}
+</nav>
+<p class="edit"><a href="{{.Edit}}">Source of this page</a></p>
+</main>
+<nav id="contents" class="contents" aria-label="Contents" tabindex="-1">
+<ul>
+{{range .Sections}}<li>
+{{- if .Open}}<strong>{{.Title}}</strong>
+<ul>
+{{range .Pages}}<li><a href="/{{.Path}}"{{if eq .Path $.Page.Path}} aria-current="page"{{end}}>{{.Title}}</a></li>
+{{end}}</ul>
+{{else}}{{with index .Pages 0}}<a href="/{{.Path}}"{{if eq .Path $.Page.Path}} aria-current="page"{{end}}>{{end}}{{.Title}}</a>{{end}}</li>
+{{end}}</ul>
+</nav>
+</div>
+{{template "footer" .}}
+</body>
+</html>
+{{end}}
+
+{{define "missing.html" -}}
+{{template "head" .}}
+<body class="plain">
+{{template "header" .}}
+<main id="main" tabindex="-1">
+<h1>Nothing charted here</h1>
+<p class="lede">There is no page at this address. It may have moved.</p>
+<ul>
+{{range .Sections}}<li><a href="/{{(index .Pages 0).Path}}">{{.Title}}</a></li>
+{{end}}</ul>
+</main>
+{{template "footer" .}}
+</body>
+</html>
+{{end}}

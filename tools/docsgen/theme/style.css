@@ -1,0 +1,254 @@
+/* The look comes from nautical charts: buff land for what holds still, pale
+   blue shoals for what can run you aground, magenta for the route, and a
+   scale along the edge. The dark colors follow the night mode of electronic
+   charts. As on charts, upright letters name fixed things and slanted ones
+   name things that move. */
+
+:root {
+  --water: #ffffff;
+  --shoal: #dcebf3;
+  --contour: #a5cbdf;
+  --coast: #35718f;
+  --land: #f6e9c4;
+  --land-edge: #cdb777;
+  --clear: #2f6a3a;
+  --ink: #16232e;
+  --quiet: #465765;
+  --route: #9c1458;
+  --on-route: #ffffff;
+  --scale: #16232e;
+  --display: Optima, Candara, "Noto Sans", source-sans-pro, sans-serif;
+  --text: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
+  --code: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --water: #0c151b;
+    --shoal: #132530;
+    --contour: #28516a;
+    --coast: #6fb1d0;
+    --land: #2c2716;
+    --land-edge: #6b5f33;
+    --clear: #8fcf9a;
+    --ink: #dde7ec;
+    --quiet: #a3b6c1;
+    --route: #f58bbd;
+    --on-route: #0c151b;
+    --scale: #a3b6c1;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+
+body {
+  margin: 0;
+  background: var(--water);
+  color: var(--ink);
+  font: 1.125rem/1.6 var(--text);
+  font-variant-numeric: lining-nums;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); margin: 0 0 1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.65rem; margin: 2.75rem 0 0.75rem; }
+h3 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
+p, ul, ol, dl, pre { margin: 0 0 1.1rem; }
+li + li { margin-top: 0.3rem; }
+
+a { color: var(--route); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--coast); outline-offset: 3px; border-radius: 2px; }
+main:focus, .contents:focus { outline: none; }
+
+code { font-family: var(--code); font-size: 0.86em; }
+:not(pre) > code { background: var(--shoal); padding: 0.1em 0.3em; border-radius: 3px; white-space: nowrap; }
+pre {
+  background: var(--shoal);
+  border-left: 4px solid var(--contour);
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+
+.lede { font-size: 1.25rem; line-height: 1.5; color: var(--quiet); text-wrap: pretty; }
+
+.skip {
+  position: absolute; left: 1rem; top: -5rem; z-index: 1;
+  background: var(--route); color: var(--on-route); padding: 0.6rem 1rem;
+}
+.skip:focus { top: 1rem; }
+
+/* Header, with the scale that runs along the edge of a chart. */
+
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2rem;
+  padding: 0.8rem clamp(1rem, 4vw, 2.5rem) 1.15rem;
+  background:
+    repeating-linear-gradient(90deg, var(--scale) 0 2.5rem, transparent 2.5rem 5rem) bottom 3px left / 100% 4px no-repeat,
+    linear-gradient(var(--scale) 0 0) bottom left / 100% 1px no-repeat,
+    linear-gradient(var(--scale) 0 0) bottom 9px left / 100% 1px no-repeat,
+    var(--land);
+}
+.top nav { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
+.top a { color: var(--ink); text-decoration: none; padding: 0.3rem 0; }
+.top nav a:hover { text-decoration: underline; }
+.name {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font: 700 1.35rem/1.2 var(--display); margin-right: auto;
+}
+
+/* Documentation pages: the contents are land, the text is water. */
+
+.sheet { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 70vh; }
+.contents {
+  grid-column: 1; grid-row: 1;
+  background: var(--land); border-right: 2px solid var(--coast);
+  box-shadow: 0.4rem 0 0 var(--shoal), 0.45rem 0 0 var(--contour);
+  padding: 2rem 1.25rem 3rem clamp(1rem, 4vw, 2.5rem);
+  font-size: 1.05rem;
+}
+.contents ul { list-style: none; margin: 0; padding: 0; }
+.contents > ul { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; padding-left: 4px; margin-left: -4px; }
+.contents > ul > li { margin: 0 0 0.35rem; }
+.contents ul ul { margin: 0.2rem 0 1rem; border-left: 1px solid var(--land-edge); }
+.contents ul ul a { padding-left: 0.9rem; }
+.contents li + li { margin-top: 0; }
+.contents a { display: block; padding: 0.25rem 0; color: var(--ink); text-decoration: none; line-height: 1.35; }
+.contents a:hover { text-decoration: underline; }
+.contents strong { display: block; padding: 0.25rem 0; }
+.contents [aria-current] { color: var(--route); font-weight: 700; box-shadow: -3px 0 0 var(--route); }
+
+.sheet main { grid-column: 2; grid-row: 1; padding: 2.5rem clamp(1rem, 5vw, 4rem) 4rem; }
+.sheet article > *, .passage, .edit { max-width: 44rem; }
+.sheet article > pre { max-width: 56rem; }
+.sheet article > .scroll { max-width: 76rem; }
+.to-contents { display: none; }
+
+.scroll { overflow-x: auto; margin: 0 0 1.5rem; }
+table { border-collapse: collapse; font-size: 1.02rem; line-height: 1.45; min-width: 100%; }
+th { text-align: left; font-family: var(--display); border-bottom: 2px solid var(--scale); }
+th, td { padding: 0.5rem 1.1rem 0.5rem 0; vertical-align: top; }
+td { border-bottom: 1px solid var(--contour); min-width: 5.5rem; }
+td code { white-space: normal; }
+/* The knowledge base has four columns, and the last one holds the text. */
+td:nth-child(3):nth-last-child(2) { max-width: 20rem; }
+td:nth-child(4) { min-width: 20rem; }
+tr[hidden] { display: none; }
+
+.filter { background: var(--shoal); padding: 1rem 1.1rem; margin-bottom: 1.5rem; }
+.filter label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.filter input {
+  width: 100%; max-width: 26rem; font: inherit; padding: 0.45rem 0.6rem;
+  color: var(--ink); background: var(--water); border: 1px solid var(--quiet); border-radius: 3px;
+}
+.filter p { margin: 0.4rem 0 0; min-height: 1.6em; }
+
+.passage { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; margin-top: 3.5rem; padding-top: 1.25rem; border-top: 2px dashed var(--route); }
+.passage a { text-decoration: none; padding: 0.2rem 0; }
+.passage a:hover { text-decoration: underline; }
+.passage a[rel=next]:only-child { margin-left: auto; }
+.passage span { display: block; color: var(--quiet); font-size: 0.95rem; }
+.edit { margin-top: 1.5rem; font-size: 0.98rem; }
+
+.foot { background: var(--land); border-top: 2px solid var(--coast); padding: 1.5rem clamp(1rem, 4vw, 2.5rem); font-size: 1rem; }
+.foot p { margin: 0; }
+
+.plain main { max-width: 44rem; margin: 0 auto; padding: 3rem 1rem 5rem; }
+
+/* Home page */
+
+.home section { padding-inline: clamp(1rem, 6vw, 5rem); }
+.opening { padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 4vw, 3rem); }
+.opening h1 { font-size: clamp(2.3rem, 1.3rem + 4.6vw, 4.6rem); max-width: 15em; line-height: 1.04; }
+.opening .lede { max-width: 38em; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; align-items: center; margin-top: 1.75rem; }
+.actions a { padding: 0.3rem 0; }
+.actions .button {
+  background: var(--route); color: var(--on-route); text-decoration: none;
+  font-weight: 700; padding: 0.7rem 1.3rem; border-radius: 3px;
+}
+.button:hover { text-decoration: underline; }
+
+.chart {
+  position: relative;
+  padding-block: 2.5rem 3rem;
+  background: var(--shoal);
+  border-block: 2px solid var(--coast);
+  box-shadow: inset 0 0.45rem 0 var(--water), inset 0 0.5rem 0 var(--contour), inset 0 -0.45rem 0 var(--water), inset 0 -0.5rem 0 var(--contour);
+}
+.chart h2 { margin-top: 0; }
+.chart-head { max-width: 44rem; }
+.switch { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; min-height: 4rem; }
+.switch[hidden] { display: none; }
+.switch button {
+  font: 700 1.05rem/1.2 var(--text); color: var(--ink); background: var(--water);
+  border: 2px solid var(--scale); border-radius: 3px; padding: 0.65rem 1rem 0.65rem 3.9rem;
+  position: relative; cursor: pointer;
+}
+.switch button::before, .switch button::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); }
+.switch button::before { left: 0.8rem; width: 2.4rem; height: 1.3rem; border: 2px solid currentColor; border-radius: 1rem; }
+.switch button::after { left: 1.05rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: currentColor; transition: left 0.15s; }
+.switch button[aria-pressed=true]::before { background: var(--route); border-color: var(--route); }
+.switch button[aria-pressed=true]::after { left: 2.15rem; background: var(--on-route); }
+
+.routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); max-width: 72rem; }
+.home .route { padding: 0; }
+.route h3 { margin-top: 1rem; }
+.route ol { list-style: none; margin: 0; padding: 0; }
+.route li { position: relative; padding: 0 0 1.5rem 3.4rem; margin: 0; }
+.route p { margin: 0.2rem 0 0; }
+.route b { font-family: var(--display); font-size: 1.15rem; }
+.route code { display: inline-block; background: var(--water); }
+/* The route line and its marks. */
+.route li::before { content: ""; position: absolute; left: 1.2rem; top: 0.4rem; bottom: -0.4rem; border-left: 3px dashed var(--route); }
+.route li:last-child::before { display: none; }
+.route li::after {
+  content: ""; position: absolute; left: 0.55rem; top: 0.15rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  border: 3px solid var(--clear); background: radial-gradient(circle, var(--clear) 0 28%, var(--shoal) 32%);
+}
+[data-dark=true] .aground::before, [data-dark=true] .cut::before { border-left: 3px dotted var(--contour); }
+[data-dark=true] .aground::after {
+  left: 0; width: 2.6rem; height: 1.6rem; border: 0; border-radius: 0;
+  background: var(--shoal) url("icon.svg") center / contain no-repeat;
+}
+[data-dark=true] .cut::after { border: 3px dotted var(--quiet); background: var(--shoal); }
+[data-dark=true] .aground b { color: var(--route); }
+[data-dark=true] .cut b { color: var(--quiet); font-style: italic; }
+[data-dark=true] .lit, [data-dark=false] .dark { display: none; }
+
+.plain-part { max-width: 60rem; padding-block: 1rem 0.5rem; }
+.plain-part:last-child { padding-bottom: 4rem; }
+.plain-part > p { max-width: 40em; }
+.log { margin: 1.5rem 0; }
+.log div { display: grid; grid-template-columns: 13rem 1fr; gap: 0.1rem 1.5rem; padding: 0.7rem 0; border-top: 1px solid var(--contour); }
+.log dt { font-family: var(--display); font-weight: 700; }
+.log dd { margin: 0; max-width: 34em; }
+
+@media (max-width: 52rem) {
+  .sheet { display: block; }
+  .contents { border-right: 0; border-top: 2px solid var(--coast); box-shadow: none; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+  .contents > ul { position: static; max-height: none; }
+  .contents a, .contents strong { padding-block: 0.45rem; }
+  .sheet main { padding-top: 1.25rem; padding-bottom: 2.5rem; }
+  .to-contents { display: inline-block; margin-bottom: 0.75rem; padding: 0.3rem 0; }
+  .log div { grid-template-columns: 1fr; }
+  :not(pre) > code { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .switch button::after { transition: none; } }
+
+/* Windows high contrast mode removes backgrounds, so marks need borders. */
+@media (forced-colors: active) {
+  .route li::after { border: 3px solid CanvasText; }
+  .switch button::after { background: ButtonText; }
+}
+
+@media print {
+  .top nav, .contents, .to-contents, .passage, .edit, .switch { display: none; }
+  .sheet { display: block; }
+}

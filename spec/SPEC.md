@@ -31,7 +31,7 @@ Teams apply it by hand, in design reviews and runbooks. AWS Resilience Hub asses
 - A rule catalog with fixes, SARIF output and a GitHub Action.
 - Blackout drills for sandbox accounts, with a local mode on LocalStack.
 - A reference "payments API" demo stack in Terraform with intentional violations and a fixed version.
-- A documentation website on GitHub Pages in the same style as l3lint's docs.
+- A documentation website on GitHub Pages.
 
 ### Non-goals (v0.1)
 
@@ -189,7 +189,7 @@ Reports are JSON and Markdown, timestamped and include the knowledge-base versio
 | Demo stack | Terraform (AWS provider): API Gateway, Lambda, DynamoDB, Route 53, Step Functions, in two regions, with broken and fixed variants |
 | Observability | OpenTelemetry traces for drill runs, exportable to any OTLP backend |
 | Outputs | Text, JSON, SARIF 2.1.0, Markdown, Mermaid graphs |
-| Docs site | Same generator, theme and layout as l3lint's docs site; otherwise Astro Starlight; GitHub Pages via Actions |
+| Docs site | `tools/docsgen`, a generator in Go with a theme of its own; GitHub Pages via Actions (ADR-0020) |
 | License | Apache-2.0 |
 
 ### Repository layout

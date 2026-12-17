@@ -1,0 +1,86 @@
+# Builds the documentation site and publishes it to GitHub Pages. Publishing
+# works once the owner has set the source of Pages to "GitHub Actions" in the
+# settings of the repository. Until then, only the build job does anything.
+# Third-party actions are pinned by full commit SHA.
+name: docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/a11y/package-lock.json
+      - name: Build the site and check its links
+        run: bash .github/annotate.sh go run ./tools/docsgen -out docs/_site
+      - name: Install the accessibility scanner
+        working-directory: tools/a11y
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+      - name: Scan for accessibility problems
+        run: bash .github/annotate.sh node tools/a11y/scan.js docs/_site
+      # AWS moves pages from time to time. That must be seen, but it must not
+      # block a change that has nothing to do with it.
+      - name: Check the links to other sites
+        continue-on-error: true
+        run: bash .github/annotate.sh go run ./tools/docsgen -out docs/_site -external
+      - name: See whether GitHub Pages is enabled
+        id: pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type | grep -qx workflow; then
+            echo "enabled=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages is not enabled, so the site is built but not published."
+          fi
+      - if: steps.pages.outputs.enabled == 'true'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs/_site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

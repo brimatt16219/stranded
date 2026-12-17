@@ -1,0 +1,76 @@
+{{define "home.html" -}}
+{{template "head" .}}
+<body class="home">
+{{template "header" .}}
+<main id="main" tabindex="-1">
+
+<section class="opening">
+<h1>Will your failover survive the outage it was built for?</h1>
+<p class="lede">Failover often needs the very thing that is down: a DNS change, a new role, a new instance. Stranded reads your infrastructure and code, finds those steps, and proves the fix in a blackout drill.</p>
+<p class="actions"><a class="button" href="/getting-started/">Scan your first recovery path</a> <a href="/concepts/static-stability/">What static stability means</a></p>
+</section>
+
+<section class="chart" data-dark="true" aria-labelledby="chart-title">
+<div class="chart-head">
+<h2 id="chart-title">One failover, built twice</h2>
+<p>This is the demo in the repository: a payments API that moves from <code>us-east-1</code> to <code>us-west-2</code>.</p>
+<p class="switch" hidden><button type="button" aria-pressed="true" aria-describedby="switch-says">Outage in us-east-1</button> <span id="switch-says" role="status"></span></p>
+</div>
+<div class="routes">
+<section class="route" aria-labelledby="route-broken">
+<h3 id="route-broken">As it was first built</h3>
+<ol>
+<li class="aground"><b>Find out the account</b> <code>sts.amazonaws.com</code>
+<p class="dark">Aground. The global endpoint is hosted in us-east-1. <a href="/rules/ssc003/">SSC003</a></p>
+<p class="lit">Works on an ordinary day.</p></li>
+<li class="cut"><b>Add workers</b> <code>SetDesiredCapacity</code>
+<p class="dark">Never reached. It also needs a control plane to launch instances. <a href="/rules/ssc004/">SSC004</a></p>
+<p class="lit">Works on an ordinary day.</p></li>
+<li class="cut"><b>Move traffic</b> <code>ChangeResourceRecordSets</code>
+<p class="dark">Never reached. Route 53 records are changed in us-east-1. <a href="/rules/ssc002/">SSC002</a></p>
+<p class="lit">Works on an ordinary day, and in every test you ran.</p></li>
+</ol>
+</section>
+<section class="route" aria-labelledby="route-fixed">
+<h3 id="route-fixed">After the fix</h3>
+<ol>
+<li class="clear"><b>Find out the account</b> <code>sts.us-west-2.amazonaws.com</code>
+<p>Answered in the region that is taking over.</p></li>
+<li class="clear"><b>Add workers</b> <code>nothing to call</code>
+<p>The standby workers are running already.</p></li>
+<li class="clear"><b>Move traffic</b> <code>PutMetricData</code>
+<p>An alarm and a health check see the metric, and DNS follows. No record changes.</p></li>
+</ol>
+</section>
+</div>
+</section>
+
+<section class="plain-part">
+<h2>October 20, 2025</h2>
+<p>A race condition left the DynamoDB endpoint in <code>us-east-1</code> with an empty DNS record. The outage spread from there. AWS describes what followed, in Pacific time:</p>
+<dl class="log">
+<div><dt>11:48 PM to 2:40 AM</dt><dd>DynamoDB requests in the region fail. Global tables keep answering in other regions.</dd></div>
+<div><dt>11:51 PM to 9:59 AM</dt><dd>STS in the region returns errors, with a pause in between.</dd></div>
+<div><dt>2:25 AM to 10:36 AM</dt><dd>New EC2 instances fail to launch. A recovery that adds servers there has none to add for eight hours.</dd></div>
+</dl>
+<p>What was already running and already replicated had the best chance. That property is called <a href="/concepts/static-stability/">static stability</a>, and it can be checked before the outage. <a href="https://aws.amazon.com/message/101925/">Read the AWS summary of the event</a>.</p>
+</section>
+
+<section class="plain-part">
+<h2>Find it in the code</h2>
+<p><code>ssc scan</code> reads Terraform, CloudFormation, CDK output, Step Functions, GitHub Actions, shell scripts, and SDK calls in Go, Python, TypeScript and Java. It calls nothing and changes nothing. This is how its report on the demo begins and ends:</p>
+<pre tabindex="0"><code>{{.Scan}}</code></pre>
+<p>There are <a href="/rules/">{{.Rules}} rules</a>. They rest on <a href="/kb/">{{.Facts}} facts</a> about AWS, and each fact cites the AWS page it comes from.</p>
+</section>
+
+<section class="plain-part">
+<h2>Then turn the lights off</h2>
+<p><code>ssc drill</code> takes the control planes away from your recovery role, runs the failover, and gives them back. It runs against LocalStack on your own machine, or in an AWS account that you marked as a sandbox. The report lists every call that was denied.</p>
+<p class="actions"><a class="button" href="/getting-started/">Get started</a> <a href="/security/">How drills stay safe</a></p>
+</section>
+
+</main>
+{{template "footer" .}}
+</body>
+</html>
+{{end}}

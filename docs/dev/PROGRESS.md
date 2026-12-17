@@ -119,3 +119,7 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - `internal/policy` and `ssc policy`, `ssc scan --baseline`, and the composite Action in `action/`. Decisions are in ADR-0019.
 - The CI job `action` runs the Action from the checkout on both demo variants, with a JSON plan and with a binary one.
+
+### 20. Documentation site
+
+- `tools/docsgen` builds the site from `docs/site` and the data of ssc. `tools/a11y` scans it. `.github/workflows/docs.yml` publishes it once Pages is enabled. Decisions are in ADR-0020.

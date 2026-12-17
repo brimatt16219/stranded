@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 20">
+<!-- The sign for a dangerous wreck on nautical charts. -->
+<style>g { stroke: #9c1458 } @media (prefers-color-scheme: dark) { g { stroke: #f58bbd } }</style>
+<g fill="none" stroke-linecap="round">
+<ellipse cx="16" cy="10" rx="14.5" ry="8.5" stroke-width="1.8" stroke-dasharray="0.2 3.55"/>
+<path d="M6.5 10h19M11 6.5v7M16 5v10M21 6.5v7" stroke-width="2"/>
+</g>
+</svg>

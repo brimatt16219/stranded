@@ -92,6 +92,11 @@ func checkLinks(t *testing.T, path string, content []byte) {
 		if target == "" || strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") {
 			continue
 		}
+		// A rooted link in a page of the docs site leads to another page of the
+		// site, which may be generated. The tests of tools/docsgen check those.
+		if strings.HasPrefix(target, "/") && strings.Contains(filepath.ToSlash(path), "/docs/site/") {
+			continue
+		}
 		if _, err := os.Stat(filepath.Join(filepath.Dir(path), target)); err != nil {
 			t.Errorf("%s: broken link %s: %v", path, target, err)
 		}
