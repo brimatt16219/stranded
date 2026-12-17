@@ -352,7 +352,7 @@ Each phase ends with `go test ./...`, `golangci-lint run` and (once they exist) 
 | T-03 | Create a personal AWS sandbox account (with a budget alert), deploy the demo stack, and run a real blackout drill to record results for the docs site |
 | T-04 | Create the GitHub repository, enable GitHub Pages with the "GitHub Actions" source, and replace `<owner>` |
 | T-05 | Decide whether to publish the Action to the GitHub Marketplace |
-| T-06 | Fill in the security contact in `SECURITY.md` |
+| T-06 | Keep private vulnerability reporting enabled on GitHub, because `SECURITY.md` points to it |
 
 ### Open questions (answer with ADRs during the build)
 

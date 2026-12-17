@@ -92,6 +92,6 @@ Of the 20,429 operations, 1,015 are classified as control plane and 536 as data 
 | T-03 | Create a sandbox account with a budget alert, deploy the demo, and run a real drill | Open |
 | T-04 | Enable GitHub Pages: Settings, Pages, source "GitHub Actions". The next push to `main` publishes the site | Repository exists, Pages is off |
 | T-05 | Decide about the GitHub Marketplace. It needs `action.yml` in the root of a repository, and here it is in `action/` | Open |
-| T-06 | Put a contact into `SECURITY.md`, or turn on private vulnerability reporting | Open |
+| T-06 | Give people a private way to report vulnerabilities | Done. `SECURITY.md` points to private vulnerability reporting on GitHub, which is on |
 
 To release, push a tag such as `v0.1.0`. `release.yml` then builds all platforms and creates a draft, which you publish by hand. Update `CHANGELOG.md`, the installation steps and the default version in `internal/cli/cli.go` first.

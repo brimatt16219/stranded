@@ -4,7 +4,7 @@
 
 Please do not open a public issue for a vulnerability.
 
-Report it in private to: `SECURITY-CONTACT-TO-BE-SET-BY-THE-OWNER`
+Report it in private through GitHub: open the [Security tab](https://github.com/brimatt16219/stranded/security) and choose "Report a vulnerability".
 
 Include what you did, what happened, and which version or commit you used. Remove account IDs, credentials and other secrets from logs and plans first.
 

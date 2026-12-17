@@ -128,4 +128,4 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - The review against spec sections 3, 5 and 9 found five problems in drills, which are fixed and tested. They are listed in [FINAL-REPORT.md](FINAL-REPORT.md).
 - `.github/workflows/release.yml` builds every platform and creates a draft for a version tag. Changes of the file run the builds alone.
-- README, CONTRIBUTING, SECURITY and CHANGELOG are complete, except for the security contact (T-06).
+- README, CONTRIBUTING, SECURITY and CHANGELOG are complete. Vulnerabilities are reported in private through GitHub (T-06).
