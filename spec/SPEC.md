@@ -159,11 +159,11 @@ Static analysis can miss things. A blackout drill tests the real recovery path w
 ### How a drill works
 
 1. **Safety check:** the target account must carry the tag `ssc:sandbox = true` on the account (through AWS Organizations tags) or be listed in `ssc.yaml` under `sandbox_accounts`, and the user must pass `--i-understand-this-is-a-sandbox`. Otherwise the drill refuses to run.
-2. **Blackout policy:** `ssc` generates an IAM policy that denies the recovery role every control-plane action the knowledge base marks as unsafe for recovery (for example `iam:*`, `route53:ChangeResourceRecordSets`, `cloudfront:*`, `ec2:RunInstances` where SSC004 applies, and global-endpoint STS calls via a condition on the endpoint), and attaches it as a permissions boundary or inline deny on the recovery role. Optionally it also applies an AWS Fault Injection Service experiment (for example network disruption to a region's endpoints) when the path's operating regions allow it.
+2. **Blackout policy:** `ssc` generates an IAM policy that denies the recovery role every control-plane action the knowledge base marks as unsafe for recovery (for example `iam:*`, `route53:*`, `cloudfront:*`, operations that add capacity such as `ec2:RunInstances`, and STS calls outside the operating regions through the condition key `aws:RequestedRegion`), and attaches it as the inline policy `ssc-blackout` on the recovery role (ADR-0018). Optionally it also applies an AWS Fault Injection Service experiment (for example network disruption to a region's endpoints) when the path's operating regions allow it.
 3. **Run:** `ssc` triggers the recovery path the way the user declares (invoking the failover Lambda, starting the Step Functions execution, dispatching the workflow, or running a script), and waits for its success signal (a health check URL, a CloudWatch alarm state, or the execution status).
 4. **Observe:** it collects CloudTrail events for the recovery role during the drill, recording every denied call.
-5. **Restore:** it removes the blackout policy and stops any FIS experiment, even if the run fails or is interrupted (with a cleanup step registered before the blackout is applied, and an `ssc drill cleanup` command).
-6. **Report:** pass or fail, duration, every denied call (each one is a hidden dependency), and a diff between denied calls and static findings.
+5. **Restore:** it removes the blackout policy and stops any FIS experiment, even if the run fails or is interrupted (with a cleanup record saved before the blackout is applied, and an `ssc drill cleanup` command). No drill starts while an earlier one is not cleaned up.
+6. **Report:** pass or fail, duration, every denied call (each one is a hidden dependency), and a diff between denied calls and static findings. A drill in which no call of the recovery role was seen fails, because it tested nothing.
 
 ### Local mode
 
@@ -248,7 +248,7 @@ stranded/
 | `ssc kb list` and `ssc kb check` | Browses the knowledge base and validates citations |
 | `ssc cloudtrail --logs <dir or s3://...> --role <arn> --since <time>` | Compares real calls with static findings |
 | `ssc drill <path> --account <id> --i-understand-this-is-a-sandbox` | Runs a blackout drill (section 5) |
-| `ssc drill --local <path>` | Runs a drill against LocalStack |
+| `ssc drill --local <path>` | Runs a drill against LocalStack, with the `drill.local` commands of the path |
 | `ssc drill cleanup` | Removes any leftover blackout policies and stops experiments |
 | `ssc policy <path>` | Generates a least-privilege recovery-role policy from the graph (for SSC009) |
 
@@ -356,7 +356,7 @@ Each phase ends with `go test ./...`, `golangci-lint run` and (once they exist) 
 
 - How completely LocalStack emulates the services the demo uses (Route 53 failover, ARC, Step Functions SDK integrations); where it does not, the drill's local mode uses a simplified variant and the gap is documented.
 - The best source for a data-plane versus control-plane classification of every operation; start with the services in the demo stack plus the global services, and mark everything else "unclassified".
-- How to express the global-STS-endpoint denial in IAM for drills (condition keys available at build time).
+- How to express the global-STS-endpoint denial in IAM for drills (condition keys available at build time). Answered in ADR-0018.
 
 ### Future work
 

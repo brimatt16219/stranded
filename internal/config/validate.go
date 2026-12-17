@@ -90,6 +90,9 @@ func (p *problems) recoveryPath(at string, rp *RecoveryPath) {
 	if !namePattern.MatchString(rp.Name) {
 		p.addf("%s.name: %q must be lower-case words joined by hyphens", at, rp.Name)
 	}
+	if rp.Name == "cleanup" {
+		p.addf("%s.name: cleanup is a command of ssc drill", at)
+	}
 	for i, t := range rp.Triggers {
 		if strings.TrimSpace(t) == "" {
 			p.addf("%s.triggers[%d]: is blank", at, i)
@@ -115,6 +118,9 @@ func (p *problems) recoveryPath(at string, rp *RecoveryPath) {
 		}
 	}
 	p.unique(at+".roles", rp.Roles)
+	if rp.Drill != nil {
+		p.drill(at+".drill", rp.Drill)
+	}
 	p.regions(at+".operating_regions", rp.OperatingRegions)
 }
 

@@ -22,7 +22,7 @@ The build prompt asks for current versions to be checked and pinned. The version
 | `github.com/tree-sitter/tree-sitter-java` | v0.23.5 | module proxy |
 | `github.com/open-policy-agent/opa` | v1.23.0 | module proxy |
 | `github.com/aws/aws-sdk-go-v2` (core) | v1.48.2 | module proxy |
-| `go.opentelemetry.io/otel` | v1.47.0 | module proxy |
+| `go.opentelemetry.io/otel` | v1.48.0 | module proxy |
 | `go.yaml.in/yaml/v3` | v3.0.6 | module proxy |
 | `github.com/santhosh-tekuri/jsonschema/v6` | v6.0.3 | module proxy |
 | staticcheck (`honnef.co/go/tools`) | v0.8.2 | module proxy |

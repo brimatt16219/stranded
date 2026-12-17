@@ -63,6 +63,7 @@ type RecoveryPath struct {
 	Runs             []Run    `yaml:"runs"`
 	Roles            []string `yaml:"roles,omitempty"`
 	OperatingRegions []string `yaml:"operating_regions,omitempty"`
+	Drill            *Drill   `yaml:"drill,omitempty"`
 }
 
 // Run is one thing a recovery path runs. Exactly one kind is set.

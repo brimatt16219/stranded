@@ -104,3 +104,8 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 ### 16. CloudTrail comparison
 
 - `internal/analyze/cloudtrail` and `ssc cloudtrail`. Decisions are in ADR-0017.
+
+### 17. Blackout drills
+
+- `internal/drill` (policy, gateway, engine, state, AWS clients, report), `internal/telemetry`, and `ssc drill` with `ssc drill cleanup`. Decisions are in ADR-0018.
+- Tests end a drill in every way it can end and check that nothing is left behind. No test talks to AWS.

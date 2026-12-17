@@ -60,7 +60,8 @@ type Filter struct {
 	Since, Until time.Time
 }
 
-func (f *Filter) match(e *Event) bool {
+// Match reports whether an event is selected.
+func (f *Filter) Match(e *Event) bool {
 	if !f.Since.IsZero() && e.Time.Before(f.Since) || !f.Until.IsZero() && e.Time.After(f.Until) {
 		return false
 	}
@@ -166,7 +167,7 @@ func Read(r io.Reader, f Filter) ([]Event, error) {
 			if err := dec.Decode(&r); err != nil {
 				return nil, fmt.Errorf("event %d: %w", len(out)+1, err)
 			}
-			if e, ok := r.event(); ok && f.match(&e) {
+			if e, ok := r.event(); ok && f.Match(&e) {
 				out = append(out, e)
 			}
 		}
