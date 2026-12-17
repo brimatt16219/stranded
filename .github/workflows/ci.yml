@@ -86,8 +86,15 @@ jobs:
       - run: go run ./tools/smithygen -models "$RUNNER_TEMP/models" -check
 
   demo:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [broken, fixed]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: demo/terraform/${{ matrix.variant }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,23 +109,20 @@ jobs:
       - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
         with:
           tflint_version: v0.66.0
-      - run: terraform fmt -check -recursive demo/terraform
-      - name: Validate, lint and plan both variants
-        run: |
+      - run: bash "$GITHUB_WORKSPACE/.github/annotate.sh" terraform fmt -check -recursive ..
+      - run: bash "$GITHUB_WORKSPACE/.github/annotate.sh" terraform init -no-color -input=false
+      - run: bash "$GITHUB_WORKSPACE/.github/annotate.sh" terraform validate -no-color
+      - run: bash "$GITHUB_WORKSPACE/.github/annotate.sh" tflint --config "$GITHUB_WORKSPACE/demo/.tflint.hcl"
+      - run: bash "$GITHUB_WORKSPACE/.github/annotate.sh" tflint --config "$GITHUB_WORKSPACE/demo/.tflint.hcl" --chdir ../modules/api
+      - run: bash "$GITHUB_WORKSPACE/.github/annotate.sh" terraform plan -no-color -input=false -var mode=plan -out demo.tfplan
+      - run: |
           mkdir -p "$RUNNER_TEMP/plans"
-          (cd demo/terraform/modules/api && tflint --config "$GITHUB_WORKSPACE/demo/.tflint.hcl")
-          for variant in broken fixed; do
-            cd "$GITHUB_WORKSPACE/demo/terraform/$variant"
-            terraform init -input=false -lockfile=readonly
-            terraform validate
-            tflint --config "$GITHUB_WORKSPACE/demo/.tflint.hcl"
-            terraform plan -input=false -var mode=plan -out demo.tfplan
-            terraform show -json demo.tfplan > "$RUNNER_TEMP/plans/$variant.json"
-          done
-      - name: Check the findings of the fresh plans
+          terraform show -json demo.tfplan > "$RUNNER_TEMP/plans/${{ matrix.variant }}.json"
+      - name: Check the findings of the fresh plan
+        working-directory: .
         env:
           SSC_DEMO_PLANS: ${{ runner.temp }}/plans
-        run: go test -count=1 -v ./demo
+        run: bash .github/annotate.sh go test -count=1 -v -run "(?i)${{ matrix.variant }}" ./demo
 
   integration:
     runs-on: ubuntu-latest
