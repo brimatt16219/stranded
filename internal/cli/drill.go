@@ -195,6 +195,7 @@ func newDrillCleanupCommand(o *drillOptions) *cobra.Command {
 			}
 			file := drill.NewStateFile(c.Dir)
 			state, err := file.Load()
+			recorded := !errors.Is(err, drill.ErrNoState)
 			switch {
 			case role != "":
 				if !awsid.IsRoleARN(role) {
@@ -204,6 +205,8 @@ func newDrillCleanupCommand(o *drillOptions) *cobra.Command {
 				if o.local {
 					state.Endpoint = o.endpoint
 				}
+				// A record can be about other roles, so it stays.
+				file = nil
 			case errors.Is(err, drill.ErrNoState):
 				_, err := io.WriteString(cmd.OutOrStdout(), "nothing to clean up\n")
 				return err
@@ -226,7 +229,11 @@ func newDrillCleanupCommand(o *drillOptions) *cobra.Command {
 			if err := drill.Cleanup(cmd.Context(), state, file, drill.NewRoles(cfg), drill.NewExperiments(cfg)); err != nil {
 				return err
 			}
-			_, err = fmt.Fprintf(cmd.OutOrStdout(), "removed the blackout from %s\n", strings.Join(state.Roles, ", "))
+			text := fmt.Sprintf("removed the blackout from %s\n", strings.Join(state.Roles, ", "))
+			if role != "" && recorded {
+				text += "the record of an earlier drill is still there: run ssc drill cleanup without --role as well\n"
+			}
+			_, err = io.WriteString(cmd.OutOrStdout(), text)
 			return err
 		},
 	}

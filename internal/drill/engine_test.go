@@ -31,6 +31,9 @@ type fakeRoles struct {
 	failPut    string
 	failDelete int
 	failHas    bool
+	// onPut runs while a policy is being attached. late is the effect of a
+	// request that was given up.
+	onPut, late func()
 	// unsafe is set if a policy was attached before the state was saved.
 	unsafe bool
 }
@@ -43,7 +46,15 @@ func (f *fakeRoles) HasPolicy(_ context.Context, role, policy string) (bool, err
 	return ok, nil
 }
 
-func (f *fakeRoles) PutPolicy(_ context.Context, role, policy, document string) error {
+func (f *fakeRoles) PutPolicy(ctx context.Context, role, policy, document string) error {
+	if f.onPut != nil {
+		f.onPut()
+		if ctx.Err() != nil {
+			// The service got the request, but nobody waits for the answer.
+			f.late = func() { f.policies[role+"/"+policy] = document }
+			return ctx.Err()
+		}
+	}
 	f.log = append(f.log, "put "+role)
 	if _, err := f.state.Load(); err != nil {
 		f.unsafe = true
@@ -110,6 +121,9 @@ func newPlan(t *testing.T) (*Plan, *fakeRoles, *fakeExperiments) {
 // clean fails unless nothing of a drill is left.
 func clean(t *testing.T, p *Plan, roles *fakeRoles, experiments *fakeExperiments) {
 	t.Helper()
+	if roles.late != nil {
+		roles.late()
+	}
 	if len(roles.policies) != 0 {
 		t.Errorf("policies are left: %v", roles.policies)
 	}
@@ -170,9 +184,12 @@ func TestCleanupIsGuaranteed(t *testing.T) {
 				return Outcome{}, ctx.Err()
 			}
 		}, true, false},
-		{"interrupted while IAM settles", func(p *Plan, _ *fakeRoles, _ *fakeExperiments, cancel context.CancelFunc) {
+		{"interrupted while IAM settles", func(p *Plan, r *fakeRoles, _ *fakeExperiments, cancel context.CancelFunc) {
 			p.Settle = time.Hour
-			time.AfterFunc(10*time.Millisecond, cancel)
+			r.onPut = func() { time.AfterFunc(10*time.Millisecond, cancel) }
+		}, true, false},
+		{"interrupted while the policy is attached", func(_ *Plan, r *fakeRoles, _ *fakeExperiments, cancel context.CancelFunc) {
+			r.onPut = cancel
 		}, true, false},
 		{"recovery hangs", func(p *Plan, _ *fakeRoles, _ *fakeExperiments, _ context.CancelFunc) {
 			p.Timeout = 10 * time.Millisecond
@@ -371,6 +388,44 @@ func TestAuthorize(t *testing.T) {
 	}
 }
 
+// TestStateNamesOnlyBlackouts plants records that would make cleanup delete
+// something that no drill has created.
+func TestStateNamesOnlyBlackouts(t *testing.T) {
+	good := State{Account: "123456789012", Roles: []string{role}, Policy: PolicyName}
+	tests := map[string]func(s *State){
+		"another policy":      func(s *State) { s.Policy = "AdministratorGuardrail" },
+		"no policy":           func(s *State) { s.Policy = "" },
+		"no roles":            func(s *State) { s.Roles = nil },
+		"a name, not a role":  func(s *State) { s.Roles = []string{role, "failover"} },
+		"role elsewhere":      func(s *State) { s.Account = "210987654321" },
+		"a user, not a role":  func(s *State) { s.Roles = []string{"arn:aws:iam::123456789012:user/x"} },
+		"nothing is not AWS":  func(s *State) { *s = State{} },
+		"endpoint, no policy": func(s *State) { s.Endpoint, s.Policy = "http://127.0.0.1:4566", "x" },
+	}
+	for name, edit := range tests {
+		t.Run(name, func(t *testing.T) {
+			f, s := NewStateFile(t.TempDir()), good
+			edit(&s)
+			if err := f.Save(&s); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := f.Load(); err == nil || errors.Is(err, ErrNoState) {
+				t.Errorf("state = %+v, %v", got, err)
+			}
+		})
+	}
+	f := NewStateFile(t.TempDir())
+	if err := f.Create(&good); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Load(); err != nil {
+		t.Error(err)
+	}
+	if err := f.Create(&good); err == nil {
+		t.Error("a second drill replaced the record of the first")
+	}
+}
+
 func TestStateFile(t *testing.T) {
 	f := NewStateFile(t.TempDir())
 	if _, err := f.Load(); !errors.Is(err, ErrNoState) {
@@ -379,7 +434,7 @@ func TestStateFile(t *testing.T) {
 	if err := f.Delete(); err != nil {
 		t.Errorf("deleting nothing: %v", err)
 	}
-	want := &State{Path: "p", Roles: []string{role}, Policy: PolicyName, Started: time.Now().UTC()}
+	want := &State{Path: "p", Account: "123456789012", Roles: []string{role}, Policy: PolicyName, Started: time.Now().UTC()}
 	for range 2 { // It can be replaced.
 		if err := f.Save(want); err != nil {
 			t.Fatal(err)

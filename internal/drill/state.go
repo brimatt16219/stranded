@@ -7,7 +7,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"time"
+
+	"github.com/brimatt16219/stranded/internal/awsid"
 )
 
 // State says what a drill has changed. It is written before the change.
@@ -47,10 +51,35 @@ func (f *StateFile) Load() (*State, error) {
 		return nil, err
 	}
 	s := &State{}
-	if err := json.Unmarshal(data, s); err != nil || len(s.Roles) == 0 || s.Policy == "" {
+	if err := json.Unmarshal(data, s); err != nil || !s.valid() {
 		return nil, fmt.Errorf("%s is damaged: remove the policy %s from the recovery roles with ssc drill cleanup --role, then delete the file", f.path, PolicyName)
 	}
 	return s, nil
+}
+
+// valid reports whether a drill can have written the state. Cleanup deletes
+// what the state names, so a file that was edited or planted in a repository
+// must not be able to name anything but the blackout.
+func (s *State) valid() bool {
+	return s.Policy == PolicyName && len(s.Roles) > 0 && !slices.ContainsFunc(s.Roles, func(role string) bool {
+		return !awsid.IsRoleARN(role) || s.Endpoint == "" && strings.Split(role, ":")[4] != s.Account
+	})
+}
+
+// Create saves the state of a new drill. It fails if there is one already, so
+// that two drills cannot overwrite each other's record.
+func (f *StateFile) Create(s *State) error {
+	if err := os.MkdirAll(filepath.Dir(f.path), 0o750); err != nil {
+		return err
+	}
+	file, err := os.OpenFile(f.path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if err := errors.Join(file.Close(), f.Save(s)); err != nil {
+		return errors.Join(err, f.Delete())
+	}
+	return nil
 }
 
 // Save writes the state and makes sure that it is on disk.

@@ -68,6 +68,9 @@ func NewReport(p *Plan, res *Result, g *graph.Graph, k *kb.KB, version string, n
 		r.Passed = false
 		if r.Outcome.Succeeded {
 			r.Outcome = Outcome{Detail: "the recovery finished, but no call of the recovery roles was seen, so nothing was tested"}
+			if p.Endpoint == "" {
+				r.Notes = append(r.Notes, "CloudTrail event history does not contain data-plane calls. If the recovery makes no others, let it call sts:GetCallerIdentity at a regional endpoint, which leaves a trace")
+			}
 		}
 	}
 	if p.Endpoint != "" {

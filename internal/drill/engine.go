@@ -212,7 +212,7 @@ func (p *Plan) blackout(ctx context.Context, res *Result) (err error) {
 	// The state is on disk before anything changes, so that cleanup is
 	// possible even if this process is killed.
 	state := &State{Path: p.Path, Account: p.Account, Endpoint: p.Endpoint, Region: p.Region, Roles: p.RoleARNs, Policy: PolicyName, FISTemplate: p.FISTemplate, Started: res.Started}
-	if err := p.State.Save(state); err != nil {
+	if err := p.State.Create(state); err != nil {
 		return fmt.Errorf("%w: the cleanup record could not be saved: %w", ErrRefused, err)
 	}
 	defer func() {
@@ -232,14 +232,20 @@ func (p *Plan) blackout(ctx context.Context, res *Result) (err error) {
 	}()
 
 	err = span(ctx, "apply blackout", func(ctx context.Context) error {
+		// A request that is given up can still take effect, and then after the
+		// cleanup. So an interrupt waits for the answer to a change.
+		change := context.WithoutCancel(ctx)
 		for _, role := range p.RoleARNs {
-			if err := p.Roles.PutPolicy(ctx, roleName(role), PolicyName, document); err != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if err := p.Roles.PutPolicy(change, roleName(role), PolicyName, document); err != nil {
 				return fmt.Errorf("the blackout could not be applied to %s: %w", role, err)
 			}
 			slog.InfoContext(ctx, "blackout applied", "role", role)
 		}
-		if p.FISTemplate != "" {
-			id, err := p.Experiments.Start(ctx, p.FISTemplate)
+		if p.FISTemplate != "" && ctx.Err() == nil {
+			id, err := p.Experiments.Start(change, p.FISTemplate)
 			if err != nil {
 				return fmt.Errorf("the experiment could not be started: %w", err)
 			}
@@ -292,7 +298,8 @@ func wait(ctx context.Context, d time.Duration) error {
 }
 
 // Cleanup removes a blackout and stops its experiment. It tries every part,
-// and deletes the state only if all of them worked. It can run again.
+// and deletes the state only if all of them worked. It can run again. Without
+// a file, the state did not come from one.
 func Cleanup(ctx context.Context, state *State, file *StateFile, roles Roles, experiments Experiments) error {
 	var problems []error
 	for _, role := range state.Roles {
@@ -319,6 +326,9 @@ func Cleanup(ctx context.Context, state *State, file *StateFile, roles Roles, ex
 	}
 	if len(problems) > 0 {
 		return errors.Join(problems...)
+	}
+	if file == nil {
+		return nil
 	}
 	return file.Delete()
 }

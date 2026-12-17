@@ -61,6 +61,8 @@ ssc drill regional-failover --account 123456789012 --i-understand-this-is-a-sand
 
 After the recovery, `ssc` waits ten minutes for CloudTrail to deliver the events. You can change that with `--trail-wait`. The blackout is already gone at that point.
 
+CloudTrail records only management events there, and no data-plane calls such as `PutItem`. A drill in which no call of the recovery roles was seen fails, because it proves nothing. If your recovery makes data-plane calls only, let it begin with `sts:GetCallerIdentity` at the regional endpoint. That call is always recorded.
+
 The exit code is 0 if the drill passed, 2 if it failed, and 3 if it was refused.
 
 ## If something goes wrong

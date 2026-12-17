@@ -14,7 +14,7 @@ Read this first when resuming. Sections are defined in [PLAN.md](PLAN.md).
 | 6. Dependency graph | Done |
 | 7. Terraform analyzers | Done |
 | 8. CloudFormation, CDK and Step Functions analyzers | Done |
-| 9 to 21 | In progress, see the log |
+| 9 to 21 | Done, see the log |
 
 ## Build machine
 
@@ -22,7 +22,8 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 ## Open points for the owner
 
-- Spec task T-02 names an employer. Decide whether that stays in the text before the repository becomes public.
+- All open tasks are in [FINAL-REPORT.md](FINAL-REPORT.md).
+- Spec task T-02 names an employer, and the repository is public. Decide whether that stays in the text.
 
 ## Section log
 
@@ -123,3 +124,9 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 ### 20. Documentation site
 
 - `tools/docsgen` builds the site from `docs/site` and the data of ssc. `tools/a11y` scans it. `.github/workflows/docs.yml` publishes it once Pages is enabled. Decisions are in ADR-0020.
+
+### 21. Hardening and final report
+
+- The review against spec sections 3, 5 and 9 found five problems in drills, which are fixed and tested. They are listed in [FINAL-REPORT.md](FINAL-REPORT.md).
+- `.github/workflows/release.yml` builds every platform and creates a draft for a version tag. Changes of the file run the builds alone.
+- README, CONTRIBUTING, SECURITY and CHANGELOG are complete, except for the security contact (T-06).

@@ -312,6 +312,13 @@ func TestTrailObserver(t *testing.T) {
 	if err != nil || requests != 2 || len(calls) != 4 {
 		t.Fatalf("calls = %+v, %v after %d requests", calls, err, requests)
 	}
+	broken, _ := serve(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/x-amz-json-1.1")
+		reply(w, `{"Events":[{"CloudTrailEvent":"{\"eventName\":"}]}`)
+	})
+	if got, err := TrailObserver(broken, load(t), []string{"us-west-2"}, []string{role}, 0)(t.Context(), now.Add(-time.Minute), now); err == nil {
+		t.Errorf("an unreadable event was dropped without a word: %+v", got)
+	}
 	if !calls[0].Denied || calls[0].Action != "iam:CreateRole" || calls[1].Denied || !calls[1].GlobalEndpoint {
 		t.Errorf("calls = %+v", calls)
 	}

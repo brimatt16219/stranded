@@ -89,6 +89,8 @@ type evaluator struct {
 	out []Finding
 	// seen removes findings that several edges would repeat.
 	seen map[string]bool
+	// control is the result of controlActions.
+	control []string
 }
 
 // Evaluate runs every rule.
@@ -476,13 +478,11 @@ func (e *evaluator) broad(role *graph.Role, used map[string]bool) []string {
 	return out
 }
 
-var controlCache = map[*kb.KB][]string{}
-
 // controlActions lists the IAM actions of every operation that the knowledge
 // base classifies as control plane.
 func (e *evaluator) controlActions() []string {
-	if cached, ok := controlCache[e.in.KB]; ok {
-		return cached
+	if e.control != nil {
+		return e.control
 	}
 	var out []string
 	for _, s := range e.in.KB.Operations().Services {
@@ -497,9 +497,8 @@ func (e *evaluator) controlActions() []string {
 		}
 	}
 	slices.Sort(out)
-	out = slices.Compact(out)
-	controlCache[e.in.KB] = out
-	return out
+	e.control = slices.Compact(out)
+	return e.control
 }
 
 // unverified reports paths without a recent passing drill (SSC012).

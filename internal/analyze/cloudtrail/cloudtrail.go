@@ -124,6 +124,9 @@ func (r *record) event() (Event, bool) {
 	return e, true
 }
 
+// ErrNotAPICall marks events that are no API calls, such as sign-ins.
+var ErrNotAPICall = errors.New("not an API call")
+
 // ParseEvent reads a single event, as LookupEvents returns it.
 func ParseEvent(data []byte) (Event, error) {
 	var r record
@@ -132,7 +135,7 @@ func ParseEvent(data []byte) (Event, error) {
 	}
 	e, ok := r.event()
 	if !ok {
-		return Event{}, errors.New("not an API call")
+		return Event{}, ErrNotAPICall
 	}
 	return e, nil
 }

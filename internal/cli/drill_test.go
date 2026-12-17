@@ -249,6 +249,16 @@ func TestDrillCleanup(t *testing.T) {
 	if code, _, stderr := runCLI(t, "drill", "cleanup", "--config", file, "--local", "--endpoint", endpoint, "--role", role); code != 0 || len(s.policies) != 1 {
 		t.Errorf("cleanup of a role: code = %d, stderr = %q, policies = %v", code, stderr, s.policies)
 	}
+	// Naming a role does not throw away the record about another one.
+	if err := state.Save(&drill.State{Roles: []string{role + "-west"}, Policy: drill.PolicyName, Endpoint: endpoint, Region: "us-west-2"}); err != nil {
+		t.Fatal(err)
+	}
+	if code, stdout, _ := runCLI(t, "drill", "cleanup", "--config", file, "--local", "--endpoint", endpoint, "--role", role); code != 0 || !strings.Contains(stdout, "still there") {
+		t.Errorf("cleanup next to a record: code = %d, stdout = %q", code, stdout)
+	}
+	if _, err := state.Load(); err != nil {
+		t.Errorf("the record about another role is gone: %v", err)
+	}
 	if code, _, _ := runCLI(t, "drill", "cleanup", "--config", file, "--role", "failover"); code != 64 {
 		t.Errorf("cleanup of a name: code = %d", code)
 	}

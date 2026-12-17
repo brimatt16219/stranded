@@ -134,6 +134,8 @@ type fisExperiments struct{ client *fis.Client }
 func NewExperiments(cfg aws.Config) Experiments { return &fisExperiments{fis.NewFromConfig(cfg)} }
 
 func (f *fisExperiments) Start(ctx context.Context, template string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, callTimeout)
+	defer cancel()
 	out, err := f.client.StartExperiment(ctx, &fis.StartExperimentInput{ExperimentTemplateId: &template, ClientToken: aws.String(fmt.Sprintf("ssc-%d", time.Now().UnixNano()))})
 	if err != nil {
 		return "", err
@@ -145,6 +147,8 @@ func (f *fisExperiments) Start(ctx context.Context, template string) (string, er
 }
 
 func (f *fisExperiments) Stop(ctx context.Context, id string) error {
+	ctx, cancel := context.WithTimeout(ctx, callTimeout)
+	defer cancel()
 	out, err := f.client.GetExperiment(ctx, &fis.GetExperimentInput{Id: &id})
 	if err != nil {
 		return err
@@ -161,6 +165,8 @@ func (f *fisExperiments) Stop(ctx context.Context, id string) error {
 }
 
 func (f *fisExperiments) Running(ctx context.Context, template string) ([]string, error) {
+	ctx, cancel := context.WithTimeout(ctx, callTimeout)
+	defer cancel()
 	var out []string
 	pages := fis.NewListExperimentsPaginator(f.client, &fis.ListExperimentsInput{ExperimentTemplateId: &template})
 	for pages.HasMorePages() {
@@ -394,8 +400,11 @@ func TrailObserver(cfg aws.Config, k *kb.KB, regions, roles []string, delay time
 				}
 				for i := range page.Events {
 					e, err := trail.ParseEvent([]byte(aws.ToString(page.Events[i].CloudTrailEvent)))
+					if errors.Is(err, trail.ErrNotAPICall) {
+						continue
+					}
 					if err != nil {
-						continue // not an API call
+						return nil, fmt.Errorf("CloudTrail in %s returned an event that cannot be read: %w", region, err)
 					}
 					if o, ok := fromTrail(k, &e, roles); ok {
 						out = append(out, o)

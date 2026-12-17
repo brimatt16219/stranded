@@ -13,9 +13,10 @@
 - `gofmt -l .`, `go vet -tags integration ./...`, `go test -shuffle=on ./...`, `golangci-lint run`
 - `go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags integration ./...`
 - `go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...`
-- `go test -run '^$' -fuzz FuzzParse -fuzztime 30s -fuzzminimizetime 20x ./internal/config`, and the same for `FuzzPlan` and `FuzzHCL` in `./internal/analyze/terraform` and `FuzzParse` in `./internal/analyze/cfn`
+- `go test -run '^$' -fuzz FuzzParse -fuzztime 30s -fuzzminimizetime 20x ./internal/config`, and the same for `FuzzPlan` and `FuzzHCL` in `./internal/analyze/terraform` `FuzzParse` in `./internal/analyze/cfn`, `FuzzScript` in `./internal/analyze/scripts`, `FuzzWorkflow` in `./internal/analyze/ci` and `FuzzRead` in `./internal/analyze/cloudtrail`
 - `go run ./cmd/ssc kb check --dir kb/aws`
 - `go run ./tools/smithygen -models <checkout of aws/api-models-aws> -check`
+- `go run ./tools/docsgen`, then `node tools/a11y/scan.js docs/_site` (once: `npm ci` in `tools/a11y`; `SSC_CHANNEL=chrome` uses an installed browser)
 - With Docker: `docker compose up --detach --wait`, then `go test -tags integration -count=1 ./test/integration/...`
 
 ## Rules that always apply

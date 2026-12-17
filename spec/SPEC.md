@@ -200,7 +200,7 @@ stranded/
   cmd/ssc/                 # CLI
   internal/
     config/                # ssc.yaml, recovery paths
-    awsid/  severity/  logging/  cli/  repocheck/
+    awsid/  severity/  logging/  cli/  repocheck/  telemetry/  history/
     kb/                    # knowledge base loader and validator
     opmap/                 # generated SDK operation map
     graph/                 # dependency graph, exports
@@ -208,15 +208,18 @@ stranded/
     scan/                  # builds the graph from all inputs
     analyze/definitions/   # state machines and runbooks
     analyze/terraform/  analyze/cfn/  analyze/code/  analyze/ci/  analyze/scripts/  analyze/cloudtrail/
-    rules/                 # SSC001 to SSC012, Rego engine
+    rules/  rego/          # SSC001 to SSC012, Rego engine
+    policy/                # least-privilege policies
     drill/                 # blackout policies, triggers, observers, cleanup
     report/                # text, JSON, SARIF, Markdown, Mermaid
   kb/aws/                  # knowledge base YAML with citations
   tools/smithygen/         # SDK operation map generator
   tools/sargen/            # condenses the AWS service reference
+  tools/docsgen/  tools/a11y/  # docs site generator and accessibility scan
   demo/terraform/broken/  demo/terraform/fixed/  demo/app/
   action/                  # GitHub Action
-  docs/                    # documentation website source
+  docs/site/  docs/decisions/  docs/dev/  # website source, ADRs, progress and reports
+  examples/rego/           # an example of a custom rule
   .github/workflows/ ci.yml docs.yml release.yml
   README.md CONTRIBUTING.md SECURITY.md LICENSE NOTICE CHANGELOG.md CLAUDE.md
 ```
@@ -249,7 +252,7 @@ stranded/
 | `ssc cloudtrail --logs <dir or s3://...> --role <arn> --since <time>` | Compares real calls with static findings |
 | `ssc drill <path> --account <id> --i-understand-this-is-a-sandbox` | Runs a blackout drill (section 5) |
 | `ssc drill --local <path>` | Runs a drill against LocalStack, with the `drill.local` commands of the path |
-| `ssc drill cleanup` | Removes any leftover blackout policies and stops experiments |
+| `ssc drill cleanup [--role <arn>]` | Removes any leftover blackout policies and stops experiments |
 | `ssc policy <path>` | Generates a least-privilege recovery-role policy from the graph (for SSC009) |
 
 Exit codes: 0 no findings at or above the fail level, 1 findings, 2 drill failed, 3 configuration error, 64 usage error, 70 internal error (ADR-0004).
@@ -367,7 +370,7 @@ Each phase ends with `go test ./...`, `golangci-lint run` and (once they exist) 
 
 ## 12. Build prompt for Claude Code
 
-**Setup:** create an empty folder, save this doc exported to Markdown as `spec/SPEC.md`, and (optionally) place the l3lint repository next to it as `../l3lint`. Install Go, Terraform, Docker (for LocalStack) and Node.js (for the docs site). Start Claude Code with Opus 5.5 at `ultracode` effort. If the session stops early, start a new one and say: "Continue from docs/dev/PROGRESS.md."
+**Setup:** create an empty folder, save this doc exported to Markdown as `spec/SPEC.md`. Install Go, Terraform, Docker (for LocalStack) and Node.js (for the docs site). Start Claude Code with Opus 5.5 at `ultracode` effort. If the session stops early, start a new one and say: "Continue from docs/dev/PROGRESS.md."
 
 ```text
 You are building Stranded v0.1 (CLI: ssc) from scratch in this repository, in one session, to production quality.
@@ -400,7 +403,7 @@ You are building Stranded v0.1 (CLI: ssc) from scratch in this repository, in on
 
 5. DOCUMENTATION WEBSITE (GitHub Pages)
 - Build every page in section 6 under docs/.
-- If ../l3lint exists, reuse its docs generator, theme, layout and Pages workflow. Otherwise use Astro Starlight.
+- Build the site with tools/docsgen, which has its own theme (ADR-0020).
 - Generate the rule pages and knowledge-base tables during the docs build.
 - Add .github/workflows/docs.yml using actions/configure-pages, actions/upload-pages-artifact and actions/deploy-pages on push to main. Do not enable Pages yourself.
 - Meet WCAG 2.2 AA and work at phone width; add a link check and an accessibility scan to CI.
