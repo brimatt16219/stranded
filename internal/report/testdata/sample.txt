@@ -1,0 +1,148 @@
+Recovery path regional-failover
+
+  info       SSC000  Unresolved call
+    id:         SSC000-cae66477
+    where:      app/a|b<script>.py:3
+    what:       unresolved call at app/a|b<script>.py:3
+    confidence: unknown
+    why:        Static analysis could not identify this call: the method is `computed` [x](y).
+    fix:        Make the call explicit, or compare with CloudTrail logs to see what it does.
+    reached by: failover > unresolved call at app/a|b<script>.py:3
+
+  error      SSC001  Global control plane on recovery path
+    id:         SSC001-14485b2e
+    where:      app/failover.py:21
+    what:       Route 53 ChangeResourceRecordSets
+    plane:      control plane in us-east-1
+    confidence: likely
+    why:        Route 53 ChangeResourceRecordSets is called on a recovery path. All public Route 53 APIs are control plane, hosted in us-east-1. DNS resolution, health checks and the routing changes they cause are data plane and have no API call.
+    fix:        Pre-create the resources and move the change out of the recovery path.
+    reached by: failover > Route 53 ChangeResourceRecordSets
+    source:     AWS Fault Isolation Boundaries: Global services, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html (retrieved 2026-11-30)
+    source:     AWS Fault Isolation Boundaries: Partitional services best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html (retrieved 2026-11-30)
+
+  error      SSC001  Global control plane on recovery path
+    id:         SSC001-e199a0f2
+    where:      ops/promote.sh:8
+    what:       IAM CreateRole
+    plane:      control plane in us-east-1
+    confidence: certain
+    why:        IAM CreateRole is called on a recovery path. All public IAM APIs are control plane, hosted in us-east-1. Existing principals keep authenticating and authorizing in every region when it is impaired.
+    fix:        Pre-create the resources and move the change out of the recovery path.
+    reached by: ops/promote.sh > IAM CreateRole
+    source:     AWS Fault Isolation Boundaries: Global services, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html (retrieved 2026-11-30)
+    source:     AWS Fault Isolation Boundaries: Partitional services best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html (retrieved 2026-11-30)
+
+  error      SSC001  Global control plane on recovery path
+    id:         SSC001-f0bf9686
+    where:      ops/promote.sh:13
+    what:       S3 CreateBucket
+    plane:      control plane in us-east-1
+    confidence: certain
+    why:        S3 CreateBucket is called on a recovery path. Creating and deleting buckets depends on us-east-1, because bucket names are globally unique. Recovery should not depend on a specific name being available.
+    fix:        Pre-create the resources and move the change out of the recovery path.
+    reached by: ops/promote.sh > S3 CreateBucket
+    source:     AWS Fault Isolation Boundaries: Global services, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html (retrieved 2026-11-30)
+    source:     AWS Fault Isolation Boundaries: Partitional services best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html (retrieved 2026-11-30)
+
+  error      SSC002  DNS edit for failover
+    id:         SSC002-166750f1
+    where:      app/failover.py:21
+    what:       Route 53 ChangeResourceRecordSets
+    plane:      control plane in us-east-1
+    confidence: likely
+    why:        The path changes Route 53 records, which needs the Route 53 control plane in us-east-1. DNS answers and health checks keep working without it.
+    fix:        Use Route 53 failover records with health checks, or ARC routing controls.
+    reached by: failover > Route 53 ChangeResourceRecordSets
+    source:     AWS Fault Isolation Boundaries: Partitional services best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html (retrieved 2026-11-30)
+
+  error      SSC003  Global endpoint
+    id:         SSC003-2321b3e0
+    where:      app/failover.py:22
+    what:       STS GetCallerIdentity
+    plane:      data plane
+    confidence: certain
+    why:        STS GetCallerIdentity is sent to the global endpoint sts.amazonaws.com. The global STS endpoint is hosted in us-east-1. Since April 2025, requests from a VPC that uses the Route 53 Resolver, in regions enabled by default, are served in the same region. AWS still recommends regional endpoints.
+    fix:        Use regional STS endpoints and regional sign-in.
+    reached by: failover > STS GetCallerIdentity
+    source:     AWS Fault Isolation Boundaries: Global endpoint best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-endpoint-best-practices.html (retrieved 2026-11-30)
+    source:     AWS Security Token Service endpoints and quotas, https://docs.aws.amazon.com/general/latest/gr/sts.html (retrieved 2026-11-30)
+
+  suppressed SSC004  Scale-up needs control plane
+    id:         SSC004-aa130d44
+    where:      app/failover.py:23
+    what:       Auto Scaling SetDesiredCapacity
+    plane:      unclassified
+    confidence: certain
+    why:        Auto Scaling SetDesiredCapacity adds capacity during recovery. Auto Scaling depends on the EC2 control plane to launch instances, so raising capacity during recovery does too.
+    fix:        Pre-provision standby capacity in the failover region.
+    reached by: failover > Auto Scaling SetDesiredCapacity
+    source:     AWS Fault Isolation Boundaries: Static stability, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html (retrieved 2026-11-30)
+    accepted:   Standby capacity is approved for the next quarter.
+    until:      2027-03-31
+
+  warning    SSC005  Deploy during recovery
+    id:         SSC005-10e4483c
+    where:      ops/promote.sh:17
+    what:       terraform apply
+    confidence: certain
+    why:        The path runs terraform apply. A deployment needs many control planes to work at the moment of an outage.
+    fix:        Keep failover independent of deployments: deploy before, not during.
+    reached by: ops/promote.sh > terraform apply
+    source:     AWS Fault Isolation Boundaries: Static stability, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html (retrieved 2026-11-30)
+    source:     AWS Fault Isolation Boundaries: Partitional services best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html (retrieved 2026-11-30)
+
+  error      SSC006  Single-region dependency
+    id:         SSC006-121dd291
+    where:      aws_dynamodb_table.payments (main.tf:30)
+    what:       aws_dynamodb_table.payments
+    why:        The path depends on aws_dynamodb_table.payments (aws_dynamodb_table), which exists in us-east-1 but not in us-west-2.
+    fix:        Replicate the resource to the failover region.
+    reached by: failover > aws_dynamodb_table.payments
+    source:     AWS Fault Isolation Boundaries: Static stability, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html (retrieved 2026-11-30)
+
+  warning    SSC008  Hard-coded region
+    id:         SSC008-5de162ec
+    where:      app/failover.py:5
+    what:       client at app/failover.py:5
+    confidence: certain
+    why:        The client is fixed to the region us-east-1. During a failover the path should work in the region it runs in.
+    fix:        Read the region from configuration.
+    source:     AWS Fault Isolation Boundaries: Global endpoint best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-endpoint-best-practices.html (retrieved 2026-11-30)
+
+  warning    SSC009  Recovery role too broad or too narrow
+    id:         SSC009-fbefa0d5
+    what:       arn:aws:iam::123456789012:role/failover
+    why:        The role arn:aws:iam::123456789012:role/failover does not fit the path: it cannot perform sts:GetCallerIdentity, which the path calls, and it allows iam:*, which are control-plane actions that the path does not call.
+    fix:        Use the least-privilege policy that ssc policy generates from the graph.
+    source:     AWS Fault Isolation Boundaries: Partitional services best practices, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html (retrieved 2026-11-30)
+
+  error      SSC010  Bucket name dependency
+    id:         SSC010-13fba85e
+    where:      ops/promote.sh:13
+    what:       S3 CreateBucket
+    plane:      control plane in us-east-1
+    confidence: certain
+    why:        Recovery creates the bucket "payments-failover". Bucket names are global, so the name may be taken, and creating a bucket depends on us-east-1.
+    fix:        Pre-create buckets, and never depend on a specific name being available.
+    reached by: ops/promote.sh > S3 CreateBucket
+    source:     AWS Fault Isolation Boundaries: Global services, https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html (retrieved 2026-11-30)
+
+  info       SSC012  Unverified path
+    id:         SSC012-4902d869
+    what:       path regional-failover
+    why:        The recovery path regional-failover has no passing blackout drill in the last 90 days.
+    fix:        Run ssc drill.
+
+Not on any path
+
+  info       SSC011  Undeclared recovery code
+    id:         SSC011-08e943a5
+    where:      ops/old.sh
+    what:       file:ops/old.sh
+    why:        ops/old.sh is tagged ssc:recovery, but no declared recovery path runs it.
+    fix:        Declare it in ssc.yaml, or remove the tag.
+
+warning: lambda "x" has no code directory
+7 errors, 3 warnings, 3 info, 1 suppressed
+failed: there are findings at severity warning or above

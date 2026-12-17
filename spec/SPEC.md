@@ -242,7 +242,7 @@ stranded/
 | Command | What it does |
 | --- | --- |
 | `ssc init` | Writes a starter `ssc.yaml` by detecting Terraform, CloudFormation and workflows in the repo |
-| `ssc scan [--plan plan.json] [--format text,json,sarif,md]` | Builds the graph, runs all rules and reports findings |
+| `ssc scan [--plan plan.json] [--format text,json,sarif,md] [--out path] [--fail-on level]` | Builds the graph, runs all rules and reports findings |
 | `ssc graph [--plan plan.json] --out graph.mmd` | Exports the dependency graph (Mermaid or JSON) |
 | `ssc explain <finding-id or rule>` | Explains a finding or rule with sources and fixes |
 | `ssc kb list` and `ssc kb check` | Browses the knowledge base and validates citations |

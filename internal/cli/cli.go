@@ -45,7 +45,7 @@ func NewRootCommand() *cobra.Command {
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.PersistentFlags().StringVar(&level, "log-level", "warn", "log level: debug, info, warn or error")
 	root.PersistentFlags().StringVar(&format, "log-format", "text", "log format: text or json")
-	root.AddCommand(newGraphCommand(), newInitCommand(), newKBCommand())
+	root.AddCommand(newExplainCommand(), newGraphCommand(), newInitCommand(), newKBCommand(), newScanCommand())
 	return root
 }
 
@@ -56,7 +56,7 @@ func NewRootCommand() *cobra.Command {
 func Run(ctx context.Context, root *cobra.Command, args []string, stdout, stderr io.Writer) (code int) {
 	defer func() {
 		if p := recover(); p != nil {
-			report(stderr, fmt.Errorf("internal error: %v\n%s", p, debug.Stack()))
+			printError(stderr, fmt.Errorf("internal error: %v\n%s", p, debug.Stack()))
 			code = int(ExitInternal)
 		}
 	}()
@@ -71,16 +71,16 @@ func Run(ctx context.Context, root *cobra.Command, args []string, stdout, stderr
 		return int(ExitOK)
 	}
 	result := codeOf(err)
-	report(stderr, err)
+	printError(stderr, err)
 	if result == ExitUsage {
-		report(stderr, errors.New("run 'ssc --help' for usage"))
+		printError(stderr, errors.New("run 'ssc --help' for usage"))
 	}
 	return int(result)
 }
 
-// report writes err to w. If even stderr cannot be written to, there is
+// printError writes err to w. If even stderr cannot be written to, there is
 // nowhere left to report that, and the exit code still carries the failure.
-func report(w io.Writer, err error) {
+func printError(w io.Writer, err error) {
 	if _, writeErr := fmt.Fprintf(w, "ssc: %v\n", err); writeErr != nil {
 		slog.Error("cannot write to stderr", "error", writeErr)
 	}

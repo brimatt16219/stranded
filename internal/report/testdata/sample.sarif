@@ -1,0 +1,636 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ssc",
+          "version": "0.1.0-test",
+          "informationUri": "https://github.com/brimatt16219/stranded",
+          "rules": [
+            {
+              "id": "SSC011",
+              "name": "UndeclaredRecoveryCode",
+              "shortDescription": {
+                "text": "Undeclared recovery code"
+              },
+              "fullDescription": {
+                "text": "Code or a resource is tagged ssc:recovery, but no declared recovery path runs it."
+              },
+              "help": {
+                "text": "Fix: Declare it in ssc.yaml, or remove the tag."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc011/",
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "SSC000",
+              "name": "UnresolvedCall",
+              "shortDescription": {
+                "text": "Unresolved call"
+              },
+              "fullDescription": {
+                "text": "A recovery path makes a call that static analysis could not identify, for example because the operation is chosen at run time."
+              },
+              "help": {
+                "text": "Fix: Make the call explicit, or compare with CloudTrail logs to see what it does."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc000/",
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "SSC001",
+              "name": "GlobalControlPlaneOnRecoveryPath",
+              "shortDescription": {
+                "text": "Global control plane on recovery path"
+              },
+              "fullDescription": {
+                "text": "A recovery path calls a control-plane operation of a global service, or an operation that depends on a control plane in another region."
+              },
+              "help": {
+                "text": "Fix: Pre-create the resources and move the change out of the recovery path."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc001/",
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "SSC002",
+              "name": "DNSEditForFailover",
+              "shortDescription": {
+                "text": "DNS edit for failover"
+              },
+              "fullDescription": {
+                "text": "Failover is done by changing Route 53 records instead of data-plane mechanisms."
+              },
+              "help": {
+                "text": "Fix: Use Route 53 failover records with health checks, or ARC routing controls."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc002/",
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "SSC003",
+              "name": "GlobalEndpoint",
+              "shortDescription": {
+                "text": "Global endpoint"
+              },
+              "fullDescription": {
+                "text": "Code or configuration on a recovery path uses a global endpoint, such as sts.amazonaws.com."
+              },
+              "help": {
+                "text": "Fix: Use regional STS endpoints and regional sign-in."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc003/",
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "SSC004",
+              "name": "ScaleUpNeedsControlPlane",
+              "shortDescription": {
+                "text": "Scale-up needs control plane"
+              },
+              "fullDescription": {
+                "text": "Recovery creates capacity instead of using capacity that is already there."
+              },
+              "help": {
+                "text": "Fix: Pre-provision standby capacity in the failover region."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc004/",
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "SSC005",
+              "name": "DeployDuringRecovery",
+              "shortDescription": {
+                "text": "Deploy during recovery"
+              },
+              "fullDescription": {
+                "text": "A recovery path runs a deployment, such as terraform apply, cdk deploy or a CloudFormation update."
+              },
+              "help": {
+                "text": "Fix: Keep failover independent of deployments: deploy before, not during."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc005/",
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "SSC006",
+              "name": "SingleRegionDependency",
+              "shortDescription": {
+                "text": "Single-region dependency"
+              },
+              "fullDescription": {
+                "text": "A recovery path depends on a KMS key, secret, bucket, table or repository that does not exist in every operating region."
+              },
+              "help": {
+                "text": "Fix: Replicate the resource to the failover region."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc006/",
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "SSC008",
+              "name": "HardCodedRegion",
+              "shortDescription": {
+                "text": "Hard-coded region"
+              },
+              "fullDescription": {
+                "text": "Code on a recovery path hard-codes a region or a regional endpoint instead of using the operating region."
+              },
+              "help": {
+                "text": "Fix: Read the region from configuration."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc008/",
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "SSC009",
+              "name": "RecoveryRoleTooBroadOrTooNarrow",
+              "shortDescription": {
+                "text": "Recovery role too broad or too narrow"
+              },
+              "fullDescription": {
+                "text": "The recovery role cannot perform the data-plane calls that the path makes, or can perform control-plane actions that the path does not make."
+              },
+              "help": {
+                "text": "Fix: Use the least-privilege policy that ssc policy generates from the graph."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc009/",
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "SSC010",
+              "name": "BucketNameDependency",
+              "shortDescription": {
+                "text": "Bucket name dependency"
+              },
+              "fullDescription": {
+                "text": "Recovery creates an S3 bucket with a fixed name."
+              },
+              "help": {
+                "text": "Fix: Pre-create buckets, and never depend on a specific name being available."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc010/",
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "SSC012",
+              "name": "UnverifiedPath",
+              "shortDescription": {
+                "text": "Unverified path"
+              },
+              "fullDescription": {
+                "text": "A recovery path has no passing blackout drill in the last 90 days."
+              },
+              "help": {
+                "text": "Fix: Run ssc drill."
+              },
+              "helpUri": "https://brimatt16219.github.io/stranded/rules/ssc012/",
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            }
+          ],
+          "properties": {
+            "knowledgeBaseVersion": "2026.11.30"
+          }
+        }
+      },
+      "results": [
+        {
+          "ruleId": "SSC011",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "ops/old.sh is tagged ssc:recovery, but no declared recovery path runs it. Fix: Declare it in ssc.yaml, or remove the tag."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ops/old.sh"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC011-08e943a5"
+          },
+          "properties": {
+            "recoveryPath": "",
+            "subject": "file:ops/old.sh"
+          }
+        },
+        {
+          "ruleId": "SSC000",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Static analysis could not identify this call: the method is `computed` [x](y). Fix: Make the call explicit, or compare with CloudTrail logs to see what it does."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/a|b<script>.py"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC000-cae66477"
+          },
+          "properties": {
+            "confidence": "unknown",
+            "recoveryPath": "regional-failover",
+            "subject": "unresolved call at app/a|b<script>.py:3"
+          }
+        },
+        {
+          "ruleId": "SSC001",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Route 53 ChangeResourceRecordSets is called on a recovery path. All public Route 53 APIs are control plane, hosted in us-east-1. DNS resolution, health checks and the routing changes they cause are data plane and have no API call. Fix: Pre-create the resources and move the change out of the recovery path. Source: AWS Fault Isolation Boundaries: Global services (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html, retrieved 2026-11-30). Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/failover.py"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC001-14485b2e"
+          },
+          "properties": {
+            "confidence": "likely",
+            "plane": "control",
+            "recoveryPath": "regional-failover",
+            "subject": "Route 53 ChangeResourceRecordSets"
+          }
+        },
+        {
+          "ruleId": "SSC001",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "IAM CreateRole is called on a recovery path. All public IAM APIs are control plane, hosted in us-east-1. Existing principals keep authenticating and authorizing in every region when it is impaired. Fix: Pre-create the resources and move the change out of the recovery path. Source: AWS Fault Isolation Boundaries: Global services (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html, retrieved 2026-11-30). Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ops/promote.sh"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC001-e199a0f2"
+          },
+          "properties": {
+            "confidence": "certain",
+            "plane": "control",
+            "recoveryPath": "regional-failover",
+            "subject": "IAM CreateRole"
+          }
+        },
+        {
+          "ruleId": "SSC001",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "S3 CreateBucket is called on a recovery path. Creating and deleting buckets depends on us-east-1, because bucket names are globally unique. Recovery should not depend on a specific name being available. Fix: Pre-create the resources and move the change out of the recovery path. Source: AWS Fault Isolation Boundaries: Global services (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html, retrieved 2026-11-30). Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ops/promote.sh"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC001-f0bf9686"
+          },
+          "properties": {
+            "confidence": "certain",
+            "plane": "control",
+            "recoveryPath": "regional-failover",
+            "subject": "S3 CreateBucket"
+          }
+        },
+        {
+          "ruleId": "SSC002",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "The path changes Route 53 records, which needs the Route 53 control plane in us-east-1. DNS answers and health checks keep working without it. Fix: Use Route 53 failover records with health checks, or ARC routing controls. Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/failover.py"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC002-166750f1"
+          },
+          "properties": {
+            "confidence": "likely",
+            "plane": "control",
+            "recoveryPath": "regional-failover",
+            "subject": "Route 53 ChangeResourceRecordSets"
+          }
+        },
+        {
+          "ruleId": "SSC003",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "STS GetCallerIdentity is sent to the global endpoint sts.amazonaws.com. The global STS endpoint is hosted in us-east-1. Since April 2025, requests from a VPC that uses the Route 53 Resolver, in regions enabled by default, are served in the same region. AWS still recommends regional endpoints. Fix: Use regional STS endpoints and regional sign-in. Source: AWS Fault Isolation Boundaries: Global endpoint best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-endpoint-best-practices.html, retrieved 2026-11-30). Source: AWS Security Token Service endpoints and quotas (https://docs.aws.amazon.com/general/latest/gr/sts.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/failover.py"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC003-2321b3e0"
+          },
+          "properties": {
+            "confidence": "certain",
+            "plane": "data",
+            "recoveryPath": "regional-failover",
+            "subject": "STS GetCallerIdentity"
+          }
+        },
+        {
+          "ruleId": "SSC004",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Auto Scaling SetDesiredCapacity adds capacity during recovery. Auto Scaling depends on the EC2 control plane to launch instances, so raising capacity during recovery does too. Fix: Pre-provision standby capacity in the failover region. Source: AWS Fault Isolation Boundaries: Static stability (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/failover.py"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC004-aa130d44"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "justification": "Standby capacity is approved for the next quarter."
+            }
+          ],
+          "properties": {
+            "confidence": "certain",
+            "plane": "unclassified",
+            "recoveryPath": "regional-failover",
+            "subject": "Auto Scaling SetDesiredCapacity"
+          }
+        },
+        {
+          "ruleId": "SSC005",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "The path runs terraform apply. A deployment needs many control planes to work at the moment of an outage. Fix: Keep failover independent of deployments: deploy before, not during. Source: AWS Fault Isolation Boundaries: Static stability (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html, retrieved 2026-11-30). Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ops/promote.sh"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC005-10e4483c"
+          },
+          "properties": {
+            "confidence": "certain",
+            "recoveryPath": "regional-failover",
+            "subject": "terraform apply"
+          }
+        },
+        {
+          "ruleId": "SSC006",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "The path depends on aws_dynamodb_table.payments (aws_dynamodb_table), which exists in us-east-1 but not in us-west-2. Fix: Replicate the resource to the failover region. Source: AWS Fault Isolation Boundaries: Static stability (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.tf"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "aws_dynamodb_table.payments"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC006-121dd291"
+          },
+          "properties": {
+            "recoveryPath": "regional-failover",
+            "subject": "aws_dynamodb_table.payments"
+          }
+        },
+        {
+          "ruleId": "SSC008",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "The client is fixed to the region us-east-1. During a failover the path should work in the region it runs in. Fix: Read the region from configuration. Source: AWS Fault Isolation Boundaries: Global endpoint best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-endpoint-best-practices.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/failover.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC008-5de162ec"
+          },
+          "properties": {
+            "confidence": "certain",
+            "recoveryPath": "regional-failover",
+            "subject": "client at app/failover.py:5"
+          }
+        },
+        {
+          "ruleId": "SSC009",
+          "ruleIndex": 9,
+          "level": "warning",
+          "message": {
+            "text": "The role arn:aws:iam::123456789012:role/failover does not fit the path: it cannot perform sts:GetCallerIdentity, which the path calls, and it allows iam:*, which are control-plane actions that the path does not call. Fix: Use the least-privilege policy that ssc policy generates from the graph. Source: AWS Fault Isolation Boundaries: Partitional services best practices (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dir/ssc.yaml"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC009-fbefa0d5"
+          },
+          "properties": {
+            "recoveryPath": "regional-failover",
+            "subject": "arn:aws:iam::123456789012:role/failover"
+          }
+        },
+        {
+          "ruleId": "SSC010",
+          "ruleIndex": 10,
+          "level": "error",
+          "message": {
+            "text": "Recovery creates the bucket \"payments-failover\". Bucket names are global, so the name may be taken, and creating a bucket depends on us-east-1. Fix: Pre-create buckets, and never depend on a specific name being available. Source: AWS Fault Isolation Boundaries: Global services (https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html, retrieved 2026-11-30)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ops/promote.sh"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC010-13fba85e"
+          },
+          "properties": {
+            "confidence": "certain",
+            "plane": "control",
+            "recoveryPath": "regional-failover",
+            "subject": "S3 CreateBucket"
+          }
+        },
+        {
+          "ruleId": "SSC012",
+          "ruleIndex": 11,
+          "level": "note",
+          "message": {
+            "text": "The recovery path regional-failover has no passing blackout drill in the last 90 days. Fix: Run ssc drill."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dir/ssc.yaml"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sscFindingId/v1": "SSC012-4902d869"
+          },
+          "properties": {
+            "recoveryPath": "regional-failover",
+            "subject": "path regional-failover"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "lambda \"x\" has no code directory"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

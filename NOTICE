@@ -15,3 +15,8 @@ tools/smithygen/pins.json contains client name aliases taken from
 https://github.com/boto/botocore
 Copyright 2012-2022 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 Licensed under the Apache License, Version 2.0.
+
+internal/report/testdata/sarif-schema-2.1.0.json is the SARIF 2.1.0 JSON
+schema, used in tests only.
+Copyright OASIS Open 2019. All Rights Reserved.
+https://docs.oasis-open.org/sarif/sarif/v2.1.0/

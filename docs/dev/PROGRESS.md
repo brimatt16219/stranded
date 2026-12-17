@@ -90,3 +90,8 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 ### 12. Rules
 
 - Catalog and rules in `internal/rules`. Decisions are in ADR-0014.
+
+### 13 and 14. Reports, scan, explain and custom rules
+
+- `internal/report`, `internal/history`, `internal/rego`, and the commands `ssc scan` and `ssc explain`. Decisions are in ADR-0015.
+- Report formats have golden files. SARIF validates against the 2.1.0 schema.

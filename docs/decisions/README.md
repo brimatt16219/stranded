@@ -18,3 +18,4 @@ Each record explains one decision that the spec left open, or one deviation from
 | [0012](0012-code-analysis.md) | How source code is analyzed |
 | [0013](0013-scripts-and-workflows.md) | How scripts and workflows are read |
 | [0014](0014-rules.md) | How the rules decide |
+| [0015](0015-reports-and-custom-rules.md) | Reports, scan output and custom rules |

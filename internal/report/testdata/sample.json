@@ -1,0 +1,422 @@
+{
+  "version": "0.1.0-test",
+  "knowledgeBaseVersion": "2026.11.30",
+  "config": "dir/ssc.yaml",
+  "failOn": "warning",
+  "failed": true,
+  "summary": {
+    "errors": 7,
+    "warnings": 3,
+    "info": 3,
+    "suppressed": 1
+  },
+  "findings": [
+    {
+      "id": "SSC011-08e943a5",
+      "rule": "SSC011",
+      "name": "Undeclared recovery code",
+      "severity": "info",
+      "site": {
+        "file": "ops/old.sh"
+      },
+      "subject": "file:ops/old.sh",
+      "message": "ops/old.sh is tagged ssc:recovery, but no declared recovery path runs it.",
+      "fix": "Declare it in ssc.yaml, or remove the tag.",
+      "sources": []
+    },
+    {
+      "id": "SSC000-cae66477",
+      "rule": "SSC000",
+      "name": "Unresolved call",
+      "severity": "info",
+      "path": "regional-failover",
+      "site": {
+        "file": "app/a|b<script>.py",
+        "line": 3
+      },
+      "subject": "unresolved call at app/a|b<script>.py:3",
+      "message": "Static analysis could not identify this call: the method is `computed` [x](y).",
+      "fix": "Make the call explicit, or compare with CloudTrail logs to see what it does.",
+      "confidence": "unknown",
+      "sources": [],
+      "trace": [
+        "failover",
+        "unresolved call at app/a|b<script>.py:3"
+      ]
+    },
+    {
+      "id": "SSC001-14485b2e",
+      "rule": "SSC001",
+      "name": "Global control plane on recovery path",
+      "severity": "error",
+      "path": "regional-failover",
+      "site": {
+        "file": "app/failover.py",
+        "line": 21
+      },
+      "subject": "Route 53 ChangeResourceRecordSets",
+      "message": "Route 53 ChangeResourceRecordSets is called on a recovery path. All public Route 53 APIs are control plane, hosted in us-east-1. DNS resolution, health checks and the routing changes they cause are data plane and have no API call.",
+      "fix": "Pre-create the resources and move the change out of the recovery path.",
+      "plane": "control",
+      "planeRegions": [
+        "us-east-1"
+      ],
+      "confidence": "likely",
+      "sources": [
+        {
+          "id": "global-services",
+          "title": "AWS Fault Isolation Boundaries: Global services",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "id": "partitional-practices",
+          "title": "AWS Fault Isolation Boundaries: Partitional services best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "failover",
+        "Route 53 ChangeResourceRecordSets"
+      ]
+    },
+    {
+      "id": "SSC001-e199a0f2",
+      "rule": "SSC001",
+      "name": "Global control plane on recovery path",
+      "severity": "error",
+      "path": "regional-failover",
+      "site": {
+        "file": "ops/promote.sh",
+        "line": 8
+      },
+      "subject": "IAM CreateRole",
+      "message": "IAM CreateRole is called on a recovery path. All public IAM APIs are control plane, hosted in us-east-1. Existing principals keep authenticating and authorizing in every region when it is impaired.",
+      "fix": "Pre-create the resources and move the change out of the recovery path.",
+      "plane": "control",
+      "planeRegions": [
+        "us-east-1"
+      ],
+      "confidence": "certain",
+      "sources": [
+        {
+          "id": "global-services",
+          "title": "AWS Fault Isolation Boundaries: Global services",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "id": "partitional-practices",
+          "title": "AWS Fault Isolation Boundaries: Partitional services best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "ops/promote.sh",
+        "IAM CreateRole"
+      ]
+    },
+    {
+      "id": "SSC001-f0bf9686",
+      "rule": "SSC001",
+      "name": "Global control plane on recovery path",
+      "severity": "error",
+      "path": "regional-failover",
+      "site": {
+        "file": "ops/promote.sh",
+        "line": 13
+      },
+      "subject": "S3 CreateBucket",
+      "message": "S3 CreateBucket is called on a recovery path. Creating and deleting buckets depends on us-east-1, because bucket names are globally unique. Recovery should not depend on a specific name being available.",
+      "fix": "Pre-create the resources and move the change out of the recovery path.",
+      "plane": "control",
+      "planeRegions": [
+        "us-east-1"
+      ],
+      "confidence": "certain",
+      "sources": [
+        {
+          "id": "global-services",
+          "title": "AWS Fault Isolation Boundaries: Global services",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "id": "partitional-practices",
+          "title": "AWS Fault Isolation Boundaries: Partitional services best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "ops/promote.sh",
+        "S3 CreateBucket"
+      ]
+    },
+    {
+      "id": "SSC002-166750f1",
+      "rule": "SSC002",
+      "name": "DNS edit for failover",
+      "severity": "error",
+      "path": "regional-failover",
+      "site": {
+        "file": "app/failover.py",
+        "line": 21
+      },
+      "subject": "Route 53 ChangeResourceRecordSets",
+      "message": "The path changes Route 53 records, which needs the Route 53 control plane in us-east-1. DNS answers and health checks keep working without it.",
+      "fix": "Use Route 53 failover records with health checks, or ARC routing controls.",
+      "plane": "control",
+      "planeRegions": [
+        "us-east-1"
+      ],
+      "confidence": "likely",
+      "sources": [
+        {
+          "id": "partitional-practices",
+          "title": "AWS Fault Isolation Boundaries: Partitional services best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "failover",
+        "Route 53 ChangeResourceRecordSets"
+      ]
+    },
+    {
+      "id": "SSC003-2321b3e0",
+      "rule": "SSC003",
+      "name": "Global endpoint",
+      "severity": "error",
+      "path": "regional-failover",
+      "site": {
+        "file": "app/failover.py",
+        "line": 22
+      },
+      "subject": "STS GetCallerIdentity",
+      "message": "STS GetCallerIdentity is sent to the global endpoint sts.amazonaws.com. The global STS endpoint is hosted in us-east-1. Since April 2025, requests from a VPC that uses the Route 53 Resolver, in regions enabled by default, are served in the same region. AWS still recommends regional endpoints.",
+      "fix": "Use regional STS endpoints and regional sign-in.",
+      "plane": "data",
+      "confidence": "certain",
+      "sources": [
+        {
+          "id": "endpoint-practices",
+          "title": "AWS Fault Isolation Boundaries: Global endpoint best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-endpoint-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "id": "sts-endpoints",
+          "title": "AWS Security Token Service endpoints and quotas",
+          "url": "https://docs.aws.amazon.com/general/latest/gr/sts.html",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "failover",
+        "STS GetCallerIdentity"
+      ]
+    },
+    {
+      "id": "SSC004-aa130d44",
+      "rule": "SSC004",
+      "name": "Scale-up needs control plane",
+      "severity": "warning",
+      "path": "regional-failover",
+      "site": {
+        "file": "app/failover.py",
+        "line": 23
+      },
+      "subject": "Auto Scaling SetDesiredCapacity",
+      "message": "Auto Scaling SetDesiredCapacity adds capacity during recovery. Auto Scaling depends on the EC2 control plane to launch instances, so raising capacity during recovery does too.",
+      "fix": "Pre-provision standby capacity in the failover region.",
+      "plane": "unclassified",
+      "confidence": "certain",
+      "sources": [
+        {
+          "id": "static-stability",
+          "title": "AWS Fault Isolation Boundaries: Static stability",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "failover",
+        "Auto Scaling SetDesiredCapacity"
+      ],
+      "suppressed": {
+        "justification": "Standby capacity is approved for the next quarter.",
+        "expires": "2027-03-31"
+      }
+    },
+    {
+      "id": "SSC005-10e4483c",
+      "rule": "SSC005",
+      "name": "Deploy during recovery",
+      "severity": "warning",
+      "path": "regional-failover",
+      "site": {
+        "file": "ops/promote.sh",
+        "line": 17
+      },
+      "subject": "terraform apply",
+      "message": "The path runs terraform apply. A deployment needs many control planes to work at the moment of an outage.",
+      "fix": "Keep failover independent of deployments: deploy before, not during.",
+      "confidence": "certain",
+      "sources": [
+        {
+          "id": "static-stability",
+          "title": "AWS Fault Isolation Boundaries: Static stability",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "id": "partitional-practices",
+          "title": "AWS Fault Isolation Boundaries: Partitional services best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "ops/promote.sh",
+        "terraform apply"
+      ]
+    },
+    {
+      "id": "SSC006-121dd291",
+      "rule": "SSC006",
+      "name": "Single-region dependency",
+      "severity": "error",
+      "path": "regional-failover",
+      "site": {
+        "file": "main.tf",
+        "line": 30,
+        "address": "aws_dynamodb_table.payments"
+      },
+      "subject": "aws_dynamodb_table.payments",
+      "message": "The path depends on aws_dynamodb_table.payments (aws_dynamodb_table), which exists in us-east-1 but not in us-west-2.",
+      "fix": "Replicate the resource to the failover region.",
+      "sources": [
+        {
+          "id": "static-stability",
+          "title": "AWS Fault Isolation Boundaries: Static stability",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "failover",
+        "aws_dynamodb_table.payments"
+      ]
+    },
+    {
+      "id": "SSC008-5de162ec",
+      "rule": "SSC008",
+      "name": "Hard-coded region",
+      "severity": "warning",
+      "path": "regional-failover",
+      "site": {
+        "file": "app/failover.py",
+        "line": 5
+      },
+      "subject": "client at app/failover.py:5",
+      "message": "The client is fixed to the region us-east-1. During a failover the path should work in the region it runs in.",
+      "fix": "Read the region from configuration.",
+      "confidence": "certain",
+      "sources": [
+        {
+          "id": "endpoint-practices",
+          "title": "AWS Fault Isolation Boundaries: Global endpoint best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-endpoint-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "SSC009-fbefa0d5",
+      "rule": "SSC009",
+      "name": "Recovery role too broad or too narrow",
+      "severity": "warning",
+      "path": "regional-failover",
+      "site": {},
+      "subject": "arn:aws:iam::123456789012:role/failover",
+      "message": "The role arn:aws:iam::123456789012:role/failover does not fit the path: it cannot perform sts:GetCallerIdentity, which the path calls, and it allows iam:*, which are control-plane actions that the path does not call.",
+      "fix": "Use the least-privilege policy that ssc policy generates from the graph.",
+      "sources": [
+        {
+          "id": "partitional-practices",
+          "title": "AWS Fault Isolation Boundaries: Partitional services best practices",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitional-services-best-practices.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "arn:aws:iam::123456789012:role/failover"
+      ]
+    },
+    {
+      "id": "SSC010-13fba85e",
+      "rule": "SSC010",
+      "name": "Bucket name dependency",
+      "severity": "error",
+      "path": "regional-failover",
+      "site": {
+        "file": "ops/promote.sh",
+        "line": 13
+      },
+      "subject": "S3 CreateBucket",
+      "message": "Recovery creates the bucket \"payments-failover\". Bucket names are global, so the name may be taken, and creating a bucket depends on us-east-1.",
+      "fix": "Pre-create buckets, and never depend on a specific name being available.",
+      "plane": "control",
+      "planeRegions": [
+        "us-east-1"
+      ],
+      "confidence": "certain",
+      "sources": [
+        {
+          "id": "global-services",
+          "title": "AWS Fault Isolation Boundaries: Global services",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html",
+          "published": "2026-10-29",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "trace": [
+        "ops/promote.sh",
+        "S3 CreateBucket"
+      ]
+    },
+    {
+      "id": "SSC012-4902d869",
+      "rule": "SSC012",
+      "name": "Unverified path",
+      "severity": "info",
+      "path": "regional-failover",
+      "site": {},
+      "subject": "path regional-failover",
+      "message": "The recovery path regional-failover has no passing blackout drill in the last 90 days.",
+      "fix": "Run ssc drill.",
+      "sources": []
+    }
+  ],
+  "warnings": [
+    "lambda \"x\" has no code directory"
+  ]
+}

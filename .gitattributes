@@ -2,6 +2,7 @@
 * text=auto eol=lf
 
 internal/opmap/operations.json linguist-generated
+internal/report/testdata/sarif-schema-2.1.0.json linguist-vendored
 kb/aws/service-authorization.json linguist-generated
 
 *.png binary

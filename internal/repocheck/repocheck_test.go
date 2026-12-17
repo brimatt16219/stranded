@@ -21,7 +21,7 @@ var (
 			`|(?i:aws_secret_access_key["']?\s*[:=]\s*["']?[A-Za-z0-9/+]{40})` +
 			`|gh[pousr]_[A-Za-z0-9]{36}`)
 	stubs = regexp.MustCompile(`\b(TO` + `DO|FIX` + `ME|XX` + `X)\b`)
-	links = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	links = regexp.MustCompile(`[^\\]\]\(([^)\s]+)\)`)
 )
 
 func violations(name string, content []byte) []string {
