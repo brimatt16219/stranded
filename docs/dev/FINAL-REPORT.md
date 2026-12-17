@@ -1,6 +1,6 @@
 # Final report
 
-State of Stranded 0.1 on 2026-12-16, at the end of the build described in [PLAN.md](PLAN.md). Nothing has been tagged, released or published, and GitHub Pages is off.
+State of Stranded 0.1 on 2026-12-16, at the end of the build described in [PLAN.md](PLAN.md). Nothing has been tagged or released. The owner enabled GitHub Pages on 2026-12-17, and the documentation is at <https://brimatt16219.github.io/stranded/>.
 
 ## What was built
 
@@ -30,7 +30,7 @@ Twenty decision records in [docs/decisions](../decisions/README.md) explain wher
 | Every fact is cited and validated | Met, `ssc kb check` |
 | Static analysis and `govulncheck` are clean | Met |
 | Scan of the demo in under 30 seconds | Met, about 4 seconds on the build machine |
-| The site builds and would deploy | Builds. The deployment itself has never run, because Pages is off |
+| The site builds and would deploy | Met. Every push to `main` publishes it |
 | Real drill in a sandbox account | Not done. This is owner task T-03 |
 
 ## Test results
@@ -90,7 +90,7 @@ Of the 20,429 operations, 1,015 are classified as control plane and 536 as data 
 | --- | --- | --- |
 | T-01 | Choose the final name, and check that it and `ssc` are free | Open |
 | T-03 | Create a sandbox account with a budget alert, deploy the demo, and run a real drill | Open |
-| T-04 | Enable GitHub Pages: Settings, Pages, source "GitHub Actions". The next push to `main` publishes the site | Repository exists, Pages is off |
+| T-04 | Create the repository and enable GitHub Pages with the source "GitHub Actions" | Done |
 | T-05 | Decide about the GitHub Marketplace. It needs `action.yml` in the root of a repository, and here it is in `action/` | Open |
 | T-06 | Give people a private way to report vulnerabilities | Done. `SECURITY.md` points to private vulnerability reporting on GitHub, which is on |
 

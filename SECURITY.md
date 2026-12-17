@@ -25,4 +25,4 @@ We are especially interested in:
 - A scanned repository that injects markup into a report
 - Secrets of a plan or a drill that end up in a report or a log
 
-The safety model is described in the [documentation](docs/site/security.md).
+The safety model is described in the [documentation](https://brimatt16219.github.io/stranded/security/).

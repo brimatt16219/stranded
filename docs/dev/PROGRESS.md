@@ -122,7 +122,7 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 ### 20. Documentation site
 
-- `tools/docsgen` builds the site from `docs/site` and the data of ssc. `tools/a11y` scans it. `.github/workflows/docs.yml` publishes it once Pages is enabled. Decisions are in ADR-0020.
+- `tools/docsgen` builds the site from `docs/site` and the data of ssc. `tools/a11y` scans it. `.github/workflows/docs.yml` publishes it. The owner enabled Pages on 2026-12-17, and the site is at <https://brimatt16219.github.io/stranded/>. Decisions are in ADR-0020.
 
 ### 21. Hardening and final report
 

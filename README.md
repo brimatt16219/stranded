@@ -39,17 +39,17 @@ CGO_ENABLED=1 go install ./cmd/ssc
 ssc scan --config demo/broken.ssc.yaml --plan demo/plans/broken.json
 ```
 
-Then run `ssc init` in your own repository and declare what runs during an incident. [Getting started](docs/site/getting-started.md) takes about ten minutes.
+Then run `ssc init` in your own repository and declare what runs during an incident. [Getting started](https://brimatt16219.github.io/stranded/getting-started/) takes about ten minutes.
 
 ## What it cannot do
 
 Static analysis misses calls that are built at run time, and the knowledge base covers what AWS documents. A clean scan and a passing drill are good evidence, but no guarantee that a failover works. Version 0.1 is for AWS only.
 
-`ssc drill` is the only command that changes anything in AWS. It runs only in accounts that you have marked as a sandbox. Read [how drills stay safe](docs/site/security.md) before you use it.
+`ssc drill` is the only command that changes anything in AWS. It runs only in accounts that you have marked as a sandbox. Read [how drills stay safe](https://brimatt16219.github.io/stranded/security/) before you use it.
 
 ## Documentation
 
-- [Documentation](docs/site/getting-started.md), with concepts, guides and reference in [docs/site](docs/site)
+- [Documentation](https://brimatt16219.github.io/stranded/), with concepts, guides, rules and reference
 - [Demo](demo/README.md): one failover, broken and fixed
 - [Specification](spec/SPEC.md) and [design decisions](docs/decisions/README.md)
 - [State of the project](docs/dev/FINAL-REPORT.md), with test results and known limits
