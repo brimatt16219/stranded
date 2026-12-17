@@ -1,0 +1,278 @@
+{
+ "Records": [
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000000",
+   "eventTime": "2026-12-01T10:00:00Z",
+   "eventSource": "route53.amazonaws.com",
+   "eventName": "ChangeResourceRecordSets",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000001",
+   "eventTime": "2026-12-01T10:00:01Z",
+   "eventSource": "iam.amazonaws.com",
+   "eventName": "CreateRole",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   },
+   "errorCode": "AccessDenied"
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000002",
+   "eventTime": "2026-12-01T10:00:02Z",
+   "eventSource": "iam.amazonaws.com",
+   "eventName": "CreateRole",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000003",
+   "eventTime": "2026-12-01T10:00:03Z",
+   "eventSource": "lambda.amazonaws.com",
+   "eventName": "GetFunction20150331v2",
+   "awsRegion": "us-west-2",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000004",
+   "eventTime": "2026-12-01T10:00:04Z",
+   "eventSource": "sts.amazonaws.com",
+   "eventName": "GetCallerIdentity",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   },
+   "tlsDetails": {
+    "clientProvidedHostHeader": "sts.amazonaws.com"
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000005",
+   "eventTime": "2026-12-01T10:00:05Z",
+   "eventSource": "s3.amazonaws.com",
+   "eventName": "PutBucketLifecycle",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000006",
+   "eventTime": "2026-12-01T10:00:06Z",
+   "eventSource": "kms.amazonaws.com",
+   "eventName": "Decrypt",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000007",
+   "eventTime": "2026-12-01T10:00:07Z",
+   "eventSource": "new.amazonaws.com",
+   "eventName": "DoNewThing",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000008",
+   "eventTime": "2026-12-01T10:00:08Z",
+   "eventSource": "kms.amazonaws.com",
+   "eventName": "GenerateDataKey",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "dynamodb.amazonaws.com",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000009",
+   "eventTime": "2026-12-01T10:00:09Z",
+   "eventSource": "sqs.amazonaws.com",
+   "eventName": "SendMessage",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/other/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/other"
+     }
+    }
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000010",
+   "eventTime": "2026-12-01T10:00:10Z",
+   "eventSource": "route53.amazonaws.com",
+   "eventName": "ChangeResourceRecordSets",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsApiCall",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session"
+   }
+  },
+  {
+   "eventVersion": "1.11",
+   "eventID": "00000000-0000-0000-0000-000000000011",
+   "eventTime": "2026-12-01T10:00:11Z",
+   "eventSource": "kms.amazonaws.com",
+   "eventName": "RotateKey",
+   "awsRegion": "us-east-1",
+   "eventType": "AwsServiceEvent",
+   "sourceIPAddress": "198.51.100.7",
+   "requestParameters": {
+    "secret": "not-a-real-value"
+   },
+   "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::123456789012:assumed-role/failover/session",
+    "sessionContext": {
+     "sessionIssuer": {
+      "type": "Role",
+      "arn": "arn:aws:iam::123456789012:role/ops/failover"
+     }
+    }
+   }
+  }
+ ]
+}

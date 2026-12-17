@@ -39,6 +39,7 @@ jobs:
           go test -run '^$' -fuzz FuzzParse -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/cfn
           go test -run '^$' -fuzz FuzzScript -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/scripts
           go test -run '^$' -fuzz FuzzWorkflow -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/ci
+          go test -run '^$' -fuzz FuzzRead -fuzztime 30s -fuzzminimizetime 20x ./internal/analyze/cloudtrail
 
   lint:
     runs-on: ubuntu-latest

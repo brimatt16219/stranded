@@ -100,3 +100,7 @@ Checked on 2026-11-30 (Windows 10). Present: Git, Node.js, Python, .NET SDK. Ins
 
 - `demo/` with both variants, real plans, expected findings and a Go test. Decisions are in ADR-0016.
 - SSC009 now compares a role only with the calls of the compute that assumes it.
+
+### 16. CloudTrail comparison
+
+- `internal/analyze/cloudtrail` and `ssc cloudtrail`. Decisions are in ADR-0017.

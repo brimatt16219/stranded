@@ -20,3 +20,4 @@ Each record explains one decision that the spec left open, or one deviation from
 | [0014](0014-rules.md) | How the rules decide |
 | [0015](0015-reports-and-custom-rules.md) | Reports, scan output and custom rules |
 | [0016](0016-demo-stack.md) | Shape of the demo stack |
+| [0017](0017-cloudtrail-comparison.md) | What the CloudTrail comparison counts |
